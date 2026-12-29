@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { doc, setDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { auth, db, storage } from '../services/firebase';
 import Auth from '../components/admin/Auth';
 import { loadFirebaseContent, loadFirebaseCollection } from '../utils/firebaseLoader';
+import { load } from 'js-yaml';
+import defaultFooterYaml from '../content/components/footer.yml?raw';
+import defaultHeaderYaml from '../content/components/header.yml?raw';
 import { migrateDataToFirebase } from '../utils/migrateData';
 import { 
   FaChartBar, FaFileAlt, FaPenSquare, FaCog, FaSignOutAlt, 
@@ -31,6 +34,7 @@ const Admin = () => {
   const [editingBlogPost, setEditingBlogPost] = useState(null); // null, 'new', or post object
   const [editingPage, setEditingPage] = useState('home'); // 'home', 'about', 'services', 'contact', 'testimonials'
   const [pageData, setPageData] = useState(null);
+  const [componentError, setComponentError] = useState(false);
   const [componentData, setComponentData] = useState(null);
   const [editingComponent, setEditingComponent] = useState('header'); // 'header', 'footer'
 
@@ -78,22 +82,31 @@ const Admin = () => {
 
   // Load component data when changing component tab
   useEffect(() => {
-    if (user && activeTab === 'components') {
-      loadComponentToEdit(editingComponent);
-    }
+    if (!user || activeTab !== 'components') return;
+    let current = true;
+    setComponentData(null);
+    setComponentError(false);
+    // A failed read must not offer fallback content as an editable live document.
+    getDoc(doc(db, 'components', editingComponent)).then(snapshot => {
+      const data = snapshot.exists() ? snapshot.data() : null;
+      if (!current) return;
+      if (editingComponent === 'header') {
+        const items = data?.menu_items ?? data?.navigation?.items ?? [];
+        if (!Array.isArray(items)) throw new Error('Invalid menu');
+        setComponentData({ menu_items: items.map(item => ({ ...item, name: item.label || item.name || '' })) });
+      } else {
+        setComponentData(data ?? load(defaultFooterYaml));
+      }
+    }).catch(() => {
+      if (current) setComponentError(true);
+    });
+    return () => { current = false; };
   }, [user, activeTab, editingComponent]);
 
   const loadPageToEdit = async (pageId) => {
     setLoading(true);
     const data = await loadFirebaseContent('pages', pageId);
     setPageData(data || {});
-    setLoading(false);
-  };
-
-  const loadComponentToEdit = async (compId) => {
-    setLoading(true);
-    const data = await loadFirebaseContent('components', compId);
-    setComponentData(data || {});
     setLoading(false);
   };
 
@@ -186,12 +199,23 @@ const Admin = () => {
     }
   };
 
+  const canSaveComponent = componentData && !componentError && (editingComponent !== 'header' ||
+    (componentData.menu_items?.some(item => item.path !== '/ai-assessment') && componentData.menu_items.every(item =>
+      typeof item.name === 'string' && item.name.trim() &&
+      typeof item.path === 'string' && item.path.trim())));
+
   // 5. Save Component changes
   const saveComponentData = async (e) => {
     e.preventDefault();
+    if (!canSaveComponent || loading) return;
     setLoading(true);
     try {
-      await setDoc(doc(db, 'components', editingComponent), componentData);
+      const target = doc(db, 'components', editingComponent);
+      if (editingComponent === 'header') {
+        await setDoc(target, { menu_items: componentData.menu_items }, { merge: true });
+      } else {
+        await setDoc(target, componentData);
+      }
       showMsg('הרכיב עודכן בהצלחה!');
     } catch (err) {
       showMsg('שגיאה בשמירת הרכיב: ' + err.message, 'error');
@@ -1227,13 +1251,17 @@ const Admin = () => {
           )}
 
           {/* TAB: Components Layout Editing (Header/Footer) */}
-          {activeTab === 'components' && componentData && (
+          {activeTab === 'components' && (
             <div className="panel-card">
               <div className="panel-header">
                 <h2>ניהול רכיבי ממשק</h2>
                 <select 
                   value={editingComponent} 
-                  onChange={(e) => setEditingComponent(e.target.value)}
+                  disabled={loading}
+                  onChange={(e) => {
+                    setComponentData(null);
+                    setEditingComponent(e.target.value);
+                  }}
                   className="login-input"
                   style={{ width: '220px', marginTop: 0 }}
                 >
@@ -1242,8 +1270,10 @@ const Admin = () => {
                 </select>
               </div>
 
-              {loading ? (
-                <h3>טוען נתונים...</h3>
+              {componentError ? (
+                <p role="alert">טעינת הרכיב נכשלה. בדקו את החיבור וטענו מחדש לפני עריכה.</p>
+              ) : !componentData || loading ? (
+                <p role="status">{loading && componentData ? 'שומר שינויים…' : 'טוען את הרכיב…'}</p>
               ) : (
                 <form onSubmit={saveComponentData} className="admin-form">
                   
@@ -1251,6 +1281,12 @@ const Admin = () => {
                   {editingComponent === 'header' && (
                     <div>
                       <label className="form-group-label">קישורי התפריט העליון</label>
+                      <button type="button" className="btn-add-item" onClick={() => {
+                        setComponentData({ menu_items: load(defaultHeaderYaml).menu_items });
+                        showMsg('תפריט ברירת המחדל נטען לעריכה. לשמירה לחצו על ״שמור שינויים ברכיב״.');
+                      }}>
+                        טעינת תפריט ברירת המחדל לעריכה
+                      </button>
                       {(componentData.menu_items || []).map((item, idx) => (
                         <div key={idx} className="list-editor-item" style={{ gap: '10px' }}>
                           <input 
@@ -1259,7 +1295,7 @@ const Admin = () => {
                             value={item.name || ''}
                             onChange={(e) => {
                               const newItems = [...componentData.menu_items];
-                              newItems[idx] = { ...item, name: e.target.value };
+                              newItems[idx] = { ...item, name: e.target.value, ...(item.label !== undefined && { label: e.target.value }) };
                               setComponentData({ ...componentData, menu_items: newItems });
                             }}
                             placeholder="שם הקישור"
@@ -1366,7 +1402,10 @@ const Admin = () => {
                   )}
 
                   <div className="sticky-action-bar">
-                    <button type="submit" className="btn-save" disabled={loading}>
+                    {editingComponent === 'header' && !canSaveComponent && (
+                    <p role="status">הוסיפו לפחות קישור אחד ומלאו שם ונתיב לכל קישור לפני השמירה.</p>
+                  )}
+                  <button type="submit" className="btn-save" disabled={loading || !canSaveComponent}>
                       {loading ? 'שומר...' : (
                         <>
                           <FaSave style={{ marginLeft: '8px' }} />

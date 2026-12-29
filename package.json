@@ -9,7 +9,7 @@
     "optimize-uploads": "node scripts/optimize-uploads.js",
     "prebuild": "npm run update-blog && node scripts/generate-sitemap.js && npm run optimize-rec && npm run optimize-uploads",
     "build": "node scripts/sync-content.js && vite build",
-    "postbuild": "node scripts/inject-seo-meta.js",
+    "postbuild": "node scripts/inject-seo-meta.js && node scripts/check-static-content.cjs",
     "preview": "vite preview",
     "watch-content": "node scripts/sync-content.js --watch"
   },
@@ -40,7 +40,6 @@
     "terser": "^5.31.0",
     "vite": "^7.3.1",
     "vite-plugin-image-optimizer": "^2.0.3",
-    "vite-plugin-markdown": "^2.2.0",
     "vite-plugin-node-polyfills": "^0.25.0",
     "vite-plugin-prerender": "^1.0.8"
   }

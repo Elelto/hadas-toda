@@ -1,0 +1,21 @@
+# Working on Hadas Toda
+
+This repository serves the Hebrew RTL site at hadas-toda.co.il. Confirm the remote is Elelto/hadas-toda and check git status -sb and git log -1 before editing. The production Firebase project is hadas-toda. Use a demo project or local doubles for tests.
+
+## Getting started
+
+Use Git, Node 24, npm 11 and Chrome or Chromium for prerender and browser checks. Install from the lockfile with `npm ci --legacy-peer-deps`. Use a clean checkout for a full build. Local .env files, browser profiles, credentials and machine-specific launchers stay on the developer’s computer.
+
+On the maintained Windows checkout, start-local.cmd starts the isolated site at localhost:15173. A fresh clone does not include this launcher. Before running the app from a fresh clone, configure dummy VITE_FIREBASE_* values (including a dummy API key and demo project ID), isolate external requests and use test doubles or the Firebase emulator for data mutations. Use a clean browser profile. Forms, analytics and production Firebase are outside the local smoke test.
+
+## Changes and verification
+
+- Give each task a branch from the latest main and a draft PR. One agent writes to a branch at a time. Another can review. Before taking over, read the latest commit, the PR description and unresolved review comments.
+- Explain the user-visible problem or failure before describing a code change. Include the affected path, the intended behavior, how to reproduce or verify it locally, the test environment and actual results.
+- Push focused checkpoints to the task branch when authorized. Update the draft with the last completed step, known failures and the next command or check. Keep it in draft while a required check is failing. Merge after independent code review.
+- Before a push or PR under a no-deploy instruction, verify Netlify branch deploys and Deploy Previews are disabled for the task, and check repository workflows. Publishing, changing live data and enabling deploys require an explicit request.
+- Run `npm audit` for dependency changes. Report remaining findings and breaking upgrade requirements. Review generated sitemap, blog data and optimized images before staging a build.
+- The full build is `npm run build`. It regenerates blog data, sitemap and images, then renders routes and injects metadata. If necessary point PUPPETEER_EXECUTABLE_PATH at local Chromium. Supply demo Firebase settings and block outbound application traffic during local tests.
+- Check Hebrew, RTL, navigation and main content at 390px and 1440px on /, /about, /services, /blog and /contact. For SEO changes, serve dist as static files, verify each expected HTML file has the route’s title, h1 and body copy, and inspect it in a fresh browser context with JavaScript disabled.
+- Public content reads Firestore with a local YAML fallback. Source YAML lives in src/content. Run `node scripts/sync-content.js` after edits. For menu changes, verify a public page makes zero writes and that one explicit admin save persists the edited menu. Use a local data store.
+- Share only repository-relative paths and reproducible instructions in the PR. Keep account emails, local folder names, real records and credentials out of public handoffs.
