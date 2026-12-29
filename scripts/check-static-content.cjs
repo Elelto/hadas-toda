@@ -29,14 +29,32 @@ function inspectMain() {
     }
     return true;
   }
+  const metadata = {};
+  for (const selector of ['title', 'meta[name="description"]', 'link[rel="canonical"]',
+    ...['title', 'description', 'url', 'image', 'type'].map(key => `meta[property="og:${key}"]`),
+    ...['card', 'title', 'description', 'image'].map(key => `meta[name="twitter:${key}"]`)]) {
+    metadata[selector] = Array.from(document.head.querySelectorAll(selector),
+      node => (node.content || node.getAttribute('href') || node.textContent).trim());
+  }
   const main = document.querySelector('main');
   const heading = main?.querySelector('h1');
   const text = Array.from(main?.querySelectorAll('p') || []).filter(visible).map(p => p.innerText.trim()).join(' ');
   return {
+    metadata,
     heading: visible(heading) ? heading.innerText.trim() : '',
     bodyLength: text.length,
     blocked: !!main?.querySelector('.skeleton-page-wrapper') || visible(document.querySelector('.site-notice-overlay')),
   };
+}
+
+function checkMetadata(metadata, route) {
+  for (const [selector, values] of Object.entries(metadata)) {
+    assert.equal(values.length, 1, route + ' ' + selector + ' ' + JSON.stringify(values));
+    assert.ok(values[0], route + ' empty ' + selector);
+  }
+  for (const selector of ['link[rel="canonical"]', 'meta[property="og:url"]']) {
+    assert.equal(metadata[selector][0], 'https://hadas-toda.co.il' + route, route + ' ' + selector);
+  }
 }
 
 async function run() {
@@ -69,8 +87,59 @@ async function run() {
         const response = await page.goto(origin + route);
         assert.equal(response.status(), 200, route);
         const result = await page.evaluate(inspectMain);
+        checkMetadata(result.metadata, route);
         assert.ok(result.heading && result.bodyLength >= 50 && !result.blocked, width + ' ' + route + ' ' + JSON.stringify(result));
         console.log('PASS', width, route, result.heading, result.bodyLength);
+      }
+    }
+
+    // Repeat key routes with the application running. Keep reads local and
+    // wait for the live component, not just the pre-rendered heading.
+    const live = await browser.newPage();
+    await live.setRequestInterception(true);
+    live.on('request', req => req.url().startsWith(origin + '/') || req.url().startsWith('data:') ? req.continue() : req.abort());
+    const errors = [];
+    live.on('pageerror', error => errors.push(error.message));
+    await live.evaluateOnNewDocument(() => {
+      if (self !== top) return;
+      window.__PRERENDER_INJECTED = { useRepositoryContent: true };
+      sessionStorage.setItem('siteNotice_closed', 'true');
+      window.showedSkeleton = false;
+      new MutationObserver(() => {
+        window.showedSkeleton ||= !!document.querySelector('main .skeleton-page-wrapper');
+      }).observe(document, { subtree: true, childList: true });
+      document.addEventListener('DOMContentLoaded', () => { window.domReady = true; });
+      const observer = new MutationObserver(() => {
+        const main = document.querySelector('main');
+        if (main) {
+          window.staticMain = main;
+          observer.disconnect();
+        }
+      });
+      observer.observe(document, { subtree: true, childList: true });
+    });
+    for (const width of [390, 1440]) {
+      await live.setViewport({ width, height: 900 });
+      for (const route of ['/', '/about/', '/services/', '/blog/', '/contact/', '/online-therapy/',
+        routes.find(path => path.startsWith('/blog/') && path !== '/blog/'), '/landing/kol/variant-b/'].filter(Boolean)) {
+        await live.goto(origin + route);
+        await live.waitForFunction(() => window.domReady && window.staticMain && !window.staticMain.isConnected &&
+          document.querySelector('main h1') && !document.querySelector('main [inert]') && document.querySelector('header a'));
+        // Paragraphs below the fold are revealed by AOS on scroll.
+        await live.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+        // Entry animations can begin at opacity zero even after React commits.
+        let result;
+        for (let frame = 0; frame < 50; frame++) {
+          result = await live.evaluate(inspectMain);
+          if (result.heading && result.bodyLength >= 50) break;
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        const state = await live.evaluate(() => [document.documentElement.dir, window.showedSkeleton]);
+        assert.deepEqual(state, ['rtl', false], width + ' ' + route);
+        assert.ok(result.heading && /[א-ת]/.test(result.heading) && result.bodyLength >= 50, route + JSON.stringify(result));
+        checkMetadata(result.metadata, route);
+        assert.deepEqual(errors, []);
+        console.log('LIVE', width, route);
       }
     }
   } finally {
