@@ -5,6 +5,8 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { auth, db, storage } from '../services/firebase';
 import Auth from '../components/admin/Auth';
 import { loadFirebaseContent, loadFirebaseCollection } from '../utils/firebaseLoader';
+import { load } from 'js-yaml';
+import defaultHeaderYaml from '../content/components/header.yml?raw';
 import { migrateDataToFirebase } from '../utils/migrateData';
 import { 
   FaChartBar, FaFileAlt, FaPenSquare, FaCog, FaSignOutAlt, 
@@ -78,22 +80,25 @@ const Admin = () => {
 
   // Load component data when changing component tab
   useEffect(() => {
-    if (user && activeTab === 'components') {
-      loadComponentToEdit(editingComponent);
-    }
+    if (!user || activeTab !== 'components') return;
+    let current = true;
+    setComponentData(null);
+    loadFirebaseContent('components', editingComponent).then(data => {
+      if (!current) return;
+      if (editingComponent === 'header') {
+        const items = data?.menu_items ?? data?.navigation?.items ?? [];
+        setComponentData({ menu_items: items.map(item => ({ ...item, name: item.label || item.name || '' })) });
+      } else {
+        setComponentData(data || {});
+      }
+    });
+    return () => { current = false; };
   }, [user, activeTab, editingComponent]);
 
   const loadPageToEdit = async (pageId) => {
     setLoading(true);
     const data = await loadFirebaseContent('pages', pageId);
     setPageData(data || {});
-    setLoading(false);
-  };
-
-  const loadComponentToEdit = async (compId) => {
-    setLoading(true);
-    const data = await loadFirebaseContent('components', compId);
-    setComponentData(data || {});
     setLoading(false);
   };
 
@@ -191,7 +196,12 @@ const Admin = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await setDoc(doc(db, 'components', editingComponent), componentData);
+      const target = doc(db, 'components', editingComponent);
+      if (editingComponent === 'header') {
+        await setDoc(target, { menu_items: componentData.menu_items }, { merge: true });
+      } else {
+        await setDoc(target, componentData);
+      }
       showMsg('הרכיב עודכן בהצלחה!');
     } catch (err) {
       showMsg('שגיאה בשמירת הרכיב: ' + err.message, 'error');
@@ -1251,6 +1261,12 @@ const Admin = () => {
                   {editingComponent === 'header' && (
                     <div>
                       <label className="form-group-label">קישורי התפריט העליון</label>
+                      <button type="button" className="btn-add-item" onClick={() => {
+                        setComponentData({ menu_items: load(defaultHeaderYaml).menu_items });
+                        showMsg('תפריט ברירת המחדל נטען לעריכה. לשמירה לחצו על ״שמור שינויים ברכיב״.');
+                      }}>
+                        טעינת תפריט ברירת המחדל לעריכה
+                      </button>
                       {(componentData.menu_items || []).map((item, idx) => (
                         <div key={idx} className="list-editor-item" style={{ gap: '10px' }}>
                           <input 
@@ -1259,7 +1275,7 @@ const Admin = () => {
                             value={item.name || ''}
                             onChange={(e) => {
                               const newItems = [...componentData.menu_items];
-                              newItems[idx] = { ...item, name: e.target.value };
+                              newItems[idx] = { ...item, name: e.target.value, ...(item.label !== undefined && { label: e.target.value }) };
                               setComponentData({ ...componentData, menu_items: newItems });
                             }}
                             placeholder="שם הקישור"
