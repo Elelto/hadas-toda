@@ -25,11 +25,11 @@ const PAGE_META = {
   },
   '/online-therapy': {
     title: 'קלינאית תקשורת אונליין | הדס תודה M.A - טיפול מרחוק בגמגום, קול והיגוי',
-    description: 'הדס תודה - קלינאית תקשורת אונליין M.A. טיפול מקצועי בגמגום, צרידות, בעיות קול והיגוי דרך זום - מהנוחות של הבית שלך. קלינאית תקשורת אונליין לילדים ומבוגרים בכל רחבי ישראל. התקשרו: 050-679-6209',
+    description: 'טיפול אונליין בעברית לילדים ולמבוגרים עם הדס תודה, קלינאית תקשורת. פנו לבדיקת התאמה למפגשי זום. פונים מחו״ל? בררו מראש אם השירות זמין במיקומכם.',
     keywords: 'קלינאית תקשורת אונליין, הדס תודה אונליין, טיפול גמגום אונליין, קלינאית תקשורת זום, טיפול קול מרחוק, טיפול בצרידות אונליין, טיפול שפה מרחוק, קלינאית תקשורת ישראל, קלינאית תקשורת מרחוק',
     canonical: BASE_URL + '/online-therapy',
     ogTitle: 'קלינאית תקשורת אונליין | הדס תודה M.A',
-    ogDescription: 'הדס תודה - קלינאית תקשורת אונליין M.A. טיפול בגמגום, צרידות וקול דרך זום - מהבית שלך, בכל רחבי ישראל',
+    ogDescription: 'הדס תודה - קלינאית תקשורת אונליין M.A. טיפול בגמגום, צרידות וקול דרך זום - מהבית, בכפוף לבדיקת התאמה וזמינות',
     schema: JSON.stringify({
       "@context": "https://schema.org",
       "@type": "MedicalBusiness",
@@ -56,7 +56,7 @@ const PAGE_META = {
           "name": "האם טיפול אונליין יעיל כמו טיפול פרונטלי?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "כן! מחקרים רבים מראים שטיפולי קלינאות תקשורת אונליין יעילים באותה מידה כמו טיפולים פרונטליים. היתרון הוא שניתן לתרגל בסביבה הטבעית של המטופל."
+            "text": "הבחירה בין זום למפגש בקליניקה תלויה במטרות הטיפול וביכולת להשתתף ולתרגל מול המסך. בשיחת ההיכרות נבדוק יחד מה מתאים לכם או לילדכם."
           }
         },
         {
@@ -80,7 +80,7 @@ const PAGE_META = {
           "name": "כמה זמן נמשך כל מפגש קלינאות תקשורת אונליין?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "מפגש טיפולי נמשך כ-45 דקות, בדומה למפגש בקליניקה. המפגש כולל עבודה ישירה ולעיתים גם הדרכת הורים."
+            "text": "מפגש טיפולי נמשך כ־40 דקות, בדומה למפגש בקליניקה. המפגש כולל עבודה ישירה ולעיתים גם הדרכת הורים."
           }
         },
         {
@@ -183,74 +183,84 @@ Object.values(PAGE_META).forEach(meta => {
   if (meta.canonical && !meta.canonical.endsWith('/')) meta.canonical += '/';
 });
 
+// Titles and descriptions may include quotes or ampersands from article front matter.
+function escapeHtml(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
 function injectMetaToFile(filePath, meta) {
   let html = fs.readFileSync(filePath, 'utf8');
+  const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '';
+  if (!heading.replace(/<[^>]+>|&nbsp;|&#160;/gi, '').trim()) {
+    throw new Error(`Prerender produced an empty page heading in ${filePath}`);
+  }
 
   // החלפת title
   html = html.replace(
     /<title>[^<]*<\/title>/,
-    `<title>${meta.title}</title>`
+    () => `<title>${escapeHtml(meta.title)}</title>`
   );
 
   // החלפת description
   html = html.replace(
     /<meta name="description" content="[^"]*">/,
-    `<meta name="description" content="${meta.description}">`
+    () => `<meta name="description" content="${escapeHtml(meta.description)}">`
   );
 
   // החלפת keywords
   if (meta.keywords) {
     html = html.replace(
       /<meta name="keywords" content="[^"]*">/,
-      `<meta name="keywords" content="${meta.keywords}">`
+      () => `<meta name="keywords" content="${escapeHtml(meta.keywords)}">`
     );
   }
 
   // החלפת canonical
   html = html.replace(
     /<link rel="canonical" href="[^"]*">/,
-    `<link rel="canonical" href="${meta.canonical}">`
+    () => `<link rel="canonical" href="${escapeHtml(meta.canonical)}">`
   );
 
   // החלפת OG title
   html = html.replace(
     /<meta property="og:title" content="[^"]*">/,
-    `<meta property="og:title" content="${meta.ogTitle}">`
+    () => `<meta property="og:title" content="${escapeHtml(meta.ogTitle)}">`
   );
 
   // החלפת OG description
   html = html.replace(
     /<meta property="og:description" content="[^"]*">/,
-    `<meta property="og:description" content="${meta.ogDescription}">`
+    () => `<meta property="og:description" content="${escapeHtml(meta.ogDescription)}">`
   );
 
   // החלפת OG URL
   html = html.replace(
     /<meta property="og:url" content="[^"]*">/,
-    `<meta property="og:url" content="${meta.canonical}">`
+    () => `<meta property="og:url" content="${escapeHtml(meta.canonical)}">`
   );
 
   // החלפת Twitter title
   html = html.replace(
     /<meta name="twitter:title" content="[^"]*">/,
-    `<meta name="twitter:title" content="${meta.ogTitle}">`
+    () => `<meta name="twitter:title" content="${escapeHtml(meta.ogTitle)}">`
   );
 
   // החלפת Twitter description
   html = html.replace(
     /<meta name="twitter:description" content="[^"]*">/,
-    `<meta name="twitter:description" content="${meta.ogDescription}">`
+    () => `<meta name="twitter:description" content="${escapeHtml(meta.ogDescription)}">`
   );
 
   // החלפת תמונות (אם הוגדר)
   if (meta.ogImage) {
     html = html.replace(
       /<meta property="og:image" content="[^"]*">/,
-      `<meta property="og:image" content="${meta.ogImage}">`
+      () => `<meta property="og:image" content="${escapeHtml(meta.ogImage)}">`
     );
     html = html.replace(
       /<meta name="twitter:image" content="[^"]*">/,
-      `<meta name="twitter:image" content="${meta.ogImage}">`
+      () => `<meta name="twitter:image" content="${escapeHtml(meta.ogImage)}">`
     );
   }
 
@@ -281,7 +291,7 @@ Object.entries(PAGE_META).forEach(([route, meta]) => {
   if (fs.existsSync(filePath)) {
     injectMetaToFile(filePath, meta);
   } else {
-    console.warn(`⚠️  File not found: ${filePath}`);
+    throw new Error(`Missing prerendered page: ${filePath}`);
   }
 });
 

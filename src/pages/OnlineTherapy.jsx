@@ -158,7 +158,7 @@ const OnlineTherapy = () => {
 
     const seoData = {
         title: "קלינאית תקשורת אונליין | הדס תודה M.A - טיפול מרחוק מקצועי",
-        description: "הדס תודה - קלינאית תקשורת אונליין M.A. טיפול מקצועי בגמגום, צרידות, בעיות קול והיגוי דרך זום - מהנוחות של הבית שלך. קלינאית תקשורת אונליין לילדים ומבוגרים בכל רחבי ישראל. התקשרו: 050-679-6209",
+        description: "טיפול אונליין בעברית לילדים ולמבוגרים עם הדס תודה, קלינאית תקשורת. פנו לבדיקת התאמה למפגשי זום. פונים מחו״ל? בררו מראש אם השירות זמין במיקומכם.",
         keywords: "קלינאית תקשורת אונליין, הדס תודה אונליין, טיפול גמגום אונליין, קלינאית תקשורת זום, טיפול קול מרחוק, טיפול בצרידות אונליין, טיפול שפה מרחוק, קלינאית תקשורת ישראל, קלינאית תקשורת מרחוק, טלרפואה קלינאות תקשורת",
         canonicalUrl: "/online-therapy"
     };
@@ -181,8 +181,8 @@ const OnlineTherapy = () => {
         },
         {
             icon: <FaUserMd />,
-            title: "אותה מקצועיות",
-            description: "אותו טיפול איכותי ומקצועי כמו במפגש פנים אל פנים"
+            title: "התאמה אישית",
+            description: "נבחר יחד מטרות לתרגול לפי הקשיים שעולים ביום־יום"
         }
     ];
 
@@ -240,7 +240,7 @@ const OnlineTherapy = () => {
     const faqs = [
         {
             question: "האם טיפול אונליין יעיל כמו טיפול פרונטלי?",
-            answer: "כן! מחקרים רבים מראים שטיפולי קלינאות תקשורת אונליין יעילים באותה מידה כמו טיפולים פרונטליים. היתרון הוא שניתן לתרגל בסביבה הטבעית של המטופל."
+            answer: "הבחירה בין זום למפגש בקליניקה תלויה במטרות הטיפול וביכולת להשתתף ולתרגל מול המסך. בשיחת ההיכרות נבדוק יחד מה מתאים לכם או לילדכם."
         },
         {
             question: "מה צריך כדי להתחיל?",
@@ -252,7 +252,7 @@ const OnlineTherapy = () => {
         },
         {
             question: "כמה זמן נמשך כל מפגש?",
-            answer: "מפגש טיפולי נמשך כ-45 דקות, בדומה למפגש בקליניקה. המפגש כולל עבודה ישירה ולעיתים גם הדרכת הורים."
+            answer: "מפגש טיפולי נמשך כ־40 דקות, בדומה למפגש בקליניקה. המפגש כולל עבודה ישירה ולעיתים גם הדרכת הורים."
         },
         {
             question: "האם יש החזרים מקופות החולים?",
@@ -305,15 +305,15 @@ const OnlineTherapy = () => {
                                 <FaVideo /> קליניקה דיגיטלית
                             </span>
                             <h1>קלינאית תקשורת <span className="text-gradient">אונליין</span></h1>
-                            <p className="bb-subtitle">טיפול מקצועי ואישי - מהסלון שלכם</p>
+                            <p className="bb-subtitle">טיפול מקצועי ואישי – מהסלון שלכם</p>
                             <p className="bb-description">
                                 הדס תודה M.A | קלינאית תקשורת מוסמכת
                                 <br />
-                                מרחב טיפולי נגיש, גמיש ומקצועי לילדים ומבוגרים בזום.
+                                טיפול אונליין בעברית לילדים ולמבוגרים באמצעות זום, בתחומי השפה, הדיבור, הקול והגמגום.
                             </p>
                             <div className="bb-actions">
                                 <a href={buildWhatsAppUrl(resolveWhatsAppPhone(contactInfo), WHATSAPP_MESSAGES.onlineTherapy)} className="bb-btn bb-btn-primary" target="_blank" rel="noopener noreferrer">
-                                    <FaWhatsapp /> לתיאום מפגש
+                                    <FaWhatsapp /> להתייעצות בוואטסאפ
                                 </a>
                                 <a href="#contact" className="bb-btn bb-btn-outline">
                                     צור קשר
@@ -375,7 +375,7 @@ const OnlineTherapy = () => {
                         <div className="section-header-center">
                             <h2>תחומי טיפול אונליין</h2>
                             <div className="header-underline"></div>
-                            <p>כל שירותי הקליניקה - עכשיו גם מרחוק</p>
+                            <p>בשיחת היכרות נבדוק אם אפשר לעבוד על הקושי שלכם מרחוק</p>
                         </div>
 
                         <div className="bb-services-grid-specializations sticky-stack-container">
@@ -481,7 +481,7 @@ const OnlineTherapy = () => {
                         <div className="section-header-center">
                             <h2>בואו נתחיל</h2>
                             <div className="header-underline"></div>
-                            <p>השאירו פרטים ואחזור אליכם בהקדם</p>
+                            <p>כתבו למי מיועדת הפנייה ומה תרצו לברר. פונים מחו״ל? ציינו באיזו מדינה תשהו בזמן המפגש כדי שאוכל לבדוק מראש אם השירות זמין שם.</p>
                         </div>
 
                         <div className="contact-wrapper" onMouseMove={handleMouseMove}>
