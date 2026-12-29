@@ -62,6 +62,8 @@ export default defineConfig({
     vitePrerender({
       staticDir: resolve(__dirname, 'dist'),
       renderer: new vitePrerender.PuppeteerRenderer({
+        inject: { useRepositoryContent: true },
+        skipThirdPartyRequests: true,
         renderAfterElementExists: 'main h1:not(.skeleton-bg)',
         navigationOptions: { waitUntil: 'domcontentloaded' },
         maxConcurrentRoutes: 4,
