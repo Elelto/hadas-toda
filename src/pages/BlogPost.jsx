@@ -12,23 +12,30 @@ export default function BlogPost() {
   const navigate = useNavigate();
   const [posts, setPosts] = useState(blogPosts);
 
-  // Load from Firebase on mount
+  const [lookupComplete, setLookupComplete] = useState(false);
+
+  // A direct link can identify a post published only in the admin panel.
   useEffect(() => {
+    let current = true;
     const fetchPosts = async () => {
       try {
         const firebasePosts = await loadFirebaseCollection('blog', 'date', 'desc');
-        if (firebasePosts && firebasePosts.length > 0) {
+        if (current && firebasePosts?.length) {
           const formatted = firebasePosts.map(p => ({
             ...p,
+            categories: p.categories ?? [],
             date: p.formattedDate || p.date
           }));
           setPosts(formatted);
         }
       } catch (err) {
         console.error('Error loading posts from Firebase, using static fallback:', err);
+      } finally {
+        if (current) setLookupComplete(true);
       }
     };
     fetchPosts();
+    return () => { current = false; };
   }, []);
   
   // מציאת המאמר המבוקש לפי ה-slug
@@ -36,13 +43,13 @@ export default function BlogPost() {
   
   // אם המאמר לא נמצא, מעבר לעמוד הבלוג הראשי
   useEffect(() => {
-    if (posts.length > 0 && !post) {
-      navigate('/blog');
+    if (lookupComplete && !post) {
+      navigate('/blog', { replace: true });
     }
-  }, [post, navigate, posts]);
+  }, [lookupComplete, post, navigate]);
   
   // אם המאמר לא נמצא, לא מציגים כלום בזמן שמתבצע ניתוב מחדש
-  if (!post) return null;
+  if (!post) return lookupComplete ? null : <p role="status">טוען את המאמר…</p>;
   
   // מציאת המאמרים הקודם והבא
   const currentIndex = posts.findIndex(p => p.slug === slug);
