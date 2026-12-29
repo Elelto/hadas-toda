@@ -305,11 +305,11 @@ const OnlineTherapy = () => {
                                 <FaVideo /> קליניקה דיגיטלית
                             </span>
                             <h1>קלינאית תקשורת <span className="text-gradient">אונליין</span></h1>
-                            <p className="bb-subtitle">טיפול בעברית לילדים ולמבוגרים</p>
+                            <p className="bb-subtitle">טיפול מקצועי ואישי – מהסלון שלכם</p>
                             <p className="bb-description">
                                 הדס תודה M.A | קלינאית תקשורת מוסמכת
                                 <br />
-                                מתלבטים אם טיפול בזום מתאים לכם או לילדכם? ספרו לי מה הקושי ובאילו מצבים הוא מופיע. בשיחת היכרות נבדוק יחד אם כדאי להתחיל אונליין או להיפגש בקליניקה בבני ברק.
+                                טיפול אונליין בעברית לילדים ולמבוגרים באמצעות זום, בתחומי השפה, הדיבור, הקול והגמגום.
                             </p>
                             <div className="bb-actions">
                                 <a href={buildWhatsAppUrl(resolveWhatsAppPhone(contactInfo), WHATSAPP_MESSAGES.onlineTherapy)} className="bb-btn bb-btn-primary" target="_blank" rel="noopener noreferrer">
