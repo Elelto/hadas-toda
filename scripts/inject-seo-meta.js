@@ -183,74 +183,84 @@ Object.values(PAGE_META).forEach(meta => {
   if (meta.canonical && !meta.canonical.endsWith('/')) meta.canonical += '/';
 });
 
+// Titles and descriptions may include quotes or ampersands from article front matter.
+function escapeHtml(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
 function injectMetaToFile(filePath, meta) {
   let html = fs.readFileSync(filePath, 'utf8');
+  const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '';
+  if (!heading.replace(/<[^>]+>|&nbsp;|&#160;/gi, '').trim()) {
+    throw new Error(`Prerender produced an empty page heading in ${filePath}`);
+  }
 
   // החלפת title
   html = html.replace(
     /<title>[^<]*<\/title>/,
-    `<title>${meta.title}</title>`
+    () => `<title>${escapeHtml(meta.title)}</title>`
   );
 
   // החלפת description
   html = html.replace(
     /<meta name="description" content="[^"]*">/,
-    `<meta name="description" content="${meta.description}">`
+    () => `<meta name="description" content="${escapeHtml(meta.description)}">`
   );
 
   // החלפת keywords
   if (meta.keywords) {
     html = html.replace(
       /<meta name="keywords" content="[^"]*">/,
-      `<meta name="keywords" content="${meta.keywords}">`
+      () => `<meta name="keywords" content="${escapeHtml(meta.keywords)}">`
     );
   }
 
   // החלפת canonical
   html = html.replace(
     /<link rel="canonical" href="[^"]*">/,
-    `<link rel="canonical" href="${meta.canonical}">`
+    () => `<link rel="canonical" href="${escapeHtml(meta.canonical)}">`
   );
 
   // החלפת OG title
   html = html.replace(
     /<meta property="og:title" content="[^"]*">/,
-    `<meta property="og:title" content="${meta.ogTitle}">`
+    () => `<meta property="og:title" content="${escapeHtml(meta.ogTitle)}">`
   );
 
   // החלפת OG description
   html = html.replace(
     /<meta property="og:description" content="[^"]*">/,
-    `<meta property="og:description" content="${meta.ogDescription}">`
+    () => `<meta property="og:description" content="${escapeHtml(meta.ogDescription)}">`
   );
 
   // החלפת OG URL
   html = html.replace(
     /<meta property="og:url" content="[^"]*">/,
-    `<meta property="og:url" content="${meta.canonical}">`
+    () => `<meta property="og:url" content="${escapeHtml(meta.canonical)}">`
   );
 
   // החלפת Twitter title
   html = html.replace(
     /<meta name="twitter:title" content="[^"]*">/,
-    `<meta name="twitter:title" content="${meta.ogTitle}">`
+    () => `<meta name="twitter:title" content="${escapeHtml(meta.ogTitle)}">`
   );
 
   // החלפת Twitter description
   html = html.replace(
     /<meta name="twitter:description" content="[^"]*">/,
-    `<meta name="twitter:description" content="${meta.ogDescription}">`
+    () => `<meta name="twitter:description" content="${escapeHtml(meta.ogDescription)}">`
   );
 
   // החלפת תמונות (אם הוגדר)
   if (meta.ogImage) {
     html = html.replace(
       /<meta property="og:image" content="[^"]*">/,
-      `<meta property="og:image" content="${meta.ogImage}">`
+      () => `<meta property="og:image" content="${escapeHtml(meta.ogImage)}">`
     );
     html = html.replace(
       /<meta name="twitter:image" content="[^"]*">/,
-      `<meta name="twitter:image" content="${meta.ogImage}">`
+      () => `<meta name="twitter:image" content="${escapeHtml(meta.ogImage)}">`
     );
   }
 
@@ -281,7 +291,7 @@ Object.entries(PAGE_META).forEach(([route, meta]) => {
   if (fs.existsSync(filePath)) {
     injectMetaToFile(filePath, meta);
   } else {
-    console.warn(`⚠️  File not found: ${filePath}`);
+    throw new Error(`Missing prerendered page: ${filePath}`);
   }
 });
 

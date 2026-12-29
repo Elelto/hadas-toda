@@ -8,6 +8,10 @@ import { loadLocalYamlContent } from './localYamlLoader';
  * @param {string} docId - e.g. 'home', 'about', 'header'
  */
 export const loadFirebaseContent = async (collectionName, docId) => {
+  // Static HTML uses the versioned content from this build, including offline builds.
+  if (window.__PRERENDER_INJECTED?.useRepositoryContent) {
+    return loadLocalYamlContent(`/content/${collectionName}/${docId}.yml`);
+  }
   try {
     console.log(`🔍 Loading Firebase content from: ${collectionName}/${docId}`);
     const docRef = doc(db, collectionName, docId);
@@ -52,6 +56,8 @@ export const loadFirebaseContent = async (collectionName, docId) => {
  * @param {string} orderDirection - 'asc' or 'desc'
  */
 export const loadFirebaseCollection = async (collectionName, orderByField = null, orderDirection = 'desc') => {
+  // Blog pages already start with the posts generated from the repository's Markdown.
+  if (window.__PRERENDER_INJECTED?.useRepositoryContent) return [];
   try {
     console.log(`🔍 Loading Firebase collection: ${collectionName}`);
     const colRef = collection(db, collectionName);
