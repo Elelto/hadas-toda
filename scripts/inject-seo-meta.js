@@ -185,6 +185,10 @@ Object.values(PAGE_META).forEach(meta => {
 
 function injectMetaToFile(filePath, meta) {
   let html = fs.readFileSync(filePath, 'utf8');
+  const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '';
+  if (!heading.replace(/<[^>]+>|&nbsp;|&#160;/gi, '').trim()) {
+    throw new Error(`Prerender produced an empty page heading in ${filePath}`);
+  }
 
   // החלפת title
   html = html.replace(
@@ -281,7 +285,7 @@ Object.entries(PAGE_META).forEach(([route, meta]) => {
   if (fs.existsSync(filePath)) {
     injectMetaToFile(filePath, meta);
   } else {
-    console.warn(`⚠️  File not found: ${filePath}`);
+    throw new Error(`Missing prerendered page: ${filePath}`);
   }
 });
 

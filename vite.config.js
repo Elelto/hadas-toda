@@ -61,6 +61,11 @@ export default defineConfig({
     // Prerendering — מייצר HTML סטטי לכל נתיב כדי שגוגלבוט יראה תוכן מלא
     vitePrerender({
       staticDir: resolve(__dirname, 'dist'),
+      renderer: new vitePrerender.PuppeteerRenderer({
+        renderAfterElementExists: 'main h1:not(.skeleton-bg)',
+        navigationOptions: { waitUntil: 'domcontentloaded' },
+        maxConcurrentRoutes: 4,
+      }),
       routes: [
         '/',
         '/online-therapy',
