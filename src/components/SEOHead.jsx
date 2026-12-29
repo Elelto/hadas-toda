@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
+import { releaseInitialContent } from './InitialContent';
 import { Helmet } from 'react-helmet-async';
 import GoogleAnalytics from './GoogleAnalytics';
 
@@ -12,6 +13,7 @@ const SEOHead = ({
   structuredData,
   noindex = false
 }) => {
+  useLayoutEffect(releaseInitialContent, []);
   const siteUrl = 'https://hadas-toda.co.il';
   const defaultImage = `${siteUrl}/images/logo.png`;
 
@@ -59,12 +61,6 @@ const SEOHead = ({
         <meta name="business:contact_data:locality" content="בני ברק" />
         <meta name="business:contact_data:region" content="מחוז המרכז" />
         <meta name="business:contact_data:country_name" content="ישראל" />
-
-        {/* Performance & SEO */}
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="true" />
 
         {/* Structured Data */}
         {structuredData && (
