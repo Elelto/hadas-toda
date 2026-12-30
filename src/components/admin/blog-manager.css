@@ -1,0 +1,32 @@
+.blog-manager fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.blog-manager .blog-actions,
+.blog-manager .admin-item-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+  margin-block: 1rem;
+}
+.blog-manager label,
+.blog-manager .item-info {
+  display: grid;
+  gap: .5rem;
+  overflow-wrap: anywhere;
+}
+.blog-manager img {
+  max-width: 100%;
+  max-height: 18rem;
+}
+.blog-manager article {
+  margin-block: 1.5rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.blog-manager button:disabled {
+  opacity: .65;
+  cursor: wait;
+}

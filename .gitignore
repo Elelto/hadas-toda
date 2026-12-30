@@ -147,3 +147,6 @@ out
 
 # Ignore generated optimized images to prevent repo bloat
 public/images/recommendation/optimized/
+
+# Build output and private, locally reviewed import decisions
+.blog-build/

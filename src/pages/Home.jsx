@@ -11,7 +11,6 @@ import AuroraBackground from '../components/AuroraBackground';
 import SEOHead from '../components/SEOHead';
 import StructuredData from '../components/StructuredData';
 import blogPosts from '../data/blogPosts';
-import { loadFirebaseCollection } from '../utils/firebaseLoader';
 import { getExperienceYearsLabel, getPatientsCountLabel } from '../utils/experience';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination, Navigation } from 'swiper/modules';
@@ -164,7 +163,7 @@ export default function Home() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [lightboxIndex, testimonialsContent]);
 
-  const [posts, setPosts] = useState(blogPosts);
+  const posts = blogPosts;
 
   // Load YAML content
   useEffect(() => {
@@ -190,20 +189,7 @@ export default function Home() {
         console.error('Error loading testimonials content:', error);
       }
 
-      try {
-        const firebasePosts = await loadFirebaseCollection('blog', 'date', 'desc');
-        if (firebasePosts && firebasePosts.length > 0) {
-          const formatted = firebasePosts.map(p => ({
-            ...p,
-            date: p.formattedDate || p.date
-          }));
-          setPosts(formatted);
-        }
-      } catch (error) {
-        console.error('Error loading posts from Firebase in Home page:', error);
-      } finally {
-        setLoading(false);
-      }
+      setLoading(false);
     };
 
     loadContent();
@@ -601,7 +587,7 @@ export default function Home() {
 
 
         {/* Blog Preview */}
-        <section className="home-blog-modern section-padding bg-light">
+        {posts.length > 0 && <section className="home-blog-modern section-padding bg-light">
           <div className="container">
             <div className="section-header-center">
               <h2>{homeContent?.blog_section?.title}</h2>
@@ -641,7 +627,7 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </section>}
       </div>
     </>
   );

@@ -1,7 +1,7 @@
 // Run after npm run build, with the same Chrome binary used for prerender.
 const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
-const { readFile, readdir } = require('node:fs/promises');
+const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const puppeteer = require('puppeteer');
 
@@ -10,10 +10,8 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 
 async function expectedRoutes() {
   const routes = ['/', '/about/', '/services/', '/contact/', '/blog/', '/testimonials/', '/online-therapy/', '/bnei-brak/'];
-  const posts = await readdir(path.resolve(__dirname, '../src/content/blog'));
-  for (const file of posts.filter(name => name.endsWith('.md'))) {
-    routes.push('/blog/' + file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '') + '/');
-  }
+  const { posts } = require('../.blog-build/snapshot.json');
+  for (const { slug } of posts) routes.push('/blog/' + slug + '/');
   for (const topic of ['gimgum', 'kol', 'higuy', 'peh']) {
     for (const variant of ['a', 'b', 'c']) routes.push('/landing/' + topic + '/variant-' + variant + '/');
   }

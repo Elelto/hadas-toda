@@ -1,7 +1,11 @@
 # הגדרות Netlify
 [build]
   publish = "dist"
-  command = "npm run build"
+  command = "BLOG_SOURCE=firestore npm run build"
+
+[functions.blog]
+  node_bundler = "esbuild"
+  external_node_modules = ["firebase-admin", "@google-cloud/firestore"]
 
 # הפעלת Netlify Identity
 [context.production]
@@ -51,6 +55,23 @@
   from = "/landing/*"
   to = "/landing/:splat"
   status = 200
+
+# Existing prerendered articles shadow this rule. Missing ones must not serve the SPA.
+[[redirects]]
+  from = "/blog/*"
+  to = "/blog-missing.html"
+  status = 404
+
+[[redirects]]
+  from = "/content/blog/*"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[headers]]
+  for = "/blog-release.json"
+  [headers.values]
+    Cache-Control = "no-store"
 
 # הגדרת ברירת מחדל לכל הנתיבים האחרים
 [[redirects]]

@@ -8,17 +8,8 @@ import vitePrerender from 'vite-plugin-prerender';
 
 // Helper to get all blog routes for prerendering
 function getBlogRoutes() {
-  const blogDir = resolve(__dirname, 'src/content/blog');
-  if (!fs.existsSync(blogDir)) return [];
-  
-  const files = fs.readdirSync(blogDir);
-  return files
-    .filter(file => file.endsWith('.md'))
-    .map(file => {
-      const slugMatch = file.match(/^\d{4}-\d{2}-\d{2}-(.+)\.md$/);
-      const slug = slugMatch ? slugMatch[1] : file.replace('.md', '');
-      return `/blog/${slug}`;
-    });
+  const snapshot = JSON.parse(fs.readFileSync(resolve(__dirname, '.blog-build/snapshot.json'), 'utf8'));
+  return snapshot.posts.map(post => '/blog/' + post.slug);
 }
 
 function getLandingRoutes() {
