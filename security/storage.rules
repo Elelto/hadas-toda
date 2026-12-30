@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Public site images and certificates. Listing the folder is closed.
+    match /uploads/{file} {
+      allow get: if true;
+      allow create: if request.auth != null && request.auth.uid in ['OWNER_UID']
+        && resource == null
+        && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*|application/pdf')
+        && request.resource.contentType != 'image/svg+xml';
+    }
+  }
+}

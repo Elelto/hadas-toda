@@ -90,7 +90,7 @@ const LandingLayout = ({ pageData, variant = 'A' }) => {
             </div>
             <div className="floating-badge badge-bottom-right">
               <span className="num">♡</span>
-              <span class="lbl">ליווי אישי</span>
+              <span className="lbl">ליווי אישי</span>
             </div>
           </div>
         </div>

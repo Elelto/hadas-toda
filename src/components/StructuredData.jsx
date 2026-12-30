@@ -1,5 +1,4 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import onlineConsultation from '../data/onlineConsultation.json';
 
 const StructuredData = ({ type = 'organization', pageData = {} }) => {
@@ -17,7 +16,7 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
     "logo": `${baseUrl}/images/logo.png`,
     "image": `${baseUrl}/images/logo.png`,
     "telephone": "+972-50-679-6209",
-    "email": "hadas.toda@gmail.com",
+    "email": "hadas.toda.info@gmail.com",
     "areaServed": {
       "@type": "Country",
       "name": "IL"
@@ -29,11 +28,10 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
       "טיפול בתפקודי פה ודחיקת לשון",
       "שיפור מובנות דיבור והבהרת דיבור"
     ],
-    "medicalSpecialty": "Speech-Language Pathology",
+    "medicalSpecialty": "SpeechPathology",
     "priceRange": "$$",
     "paymentAccepted": ["Cash", "Credit Card"],
     "currenciesAccepted": "ILS",
-    "openingHours": "Mo-Th 09:00-18:00",
     "sameAs": []
   };
 
@@ -66,40 +64,21 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
   // נתוני שירותים רפואיים
   const medicalServiceData = {
     "@context": "https://schema.org",
-    "@type": "MedicalService",
+    "@type": "Service",
     "@id": `${baseUrl}/services#service`,
     "name": "שירותי קלינאות תקשורת",
     "description": "שירותי טיפול מקצועיים בתחום קלינאות התקשורת לילדים ומבוגרים",
     "provider": {
       "@id": `${baseUrl}/#organization`
     },
-    "serviceType": [
-      {
-        "@type": "MedicalTherapy",
-        "name": "טיפולי קול וצרידות",
-        "description": "אבחון וטיפול בהפרעות קול וצרידות. שיקום קולי מקצועי"
-      },
-      {
-        "@type": "MedicalTherapy",
-        "name": "טיפול בהיגוי",
-        "description": "טיפול בשיבושי היגוי והגייה לילדים ומבוגרים"
-      },
-      {
-        "@type": "MedicalTherapy",
-        "name": "טיפול בגמגום",
-        "description": "התמודדות עם גמגום והפרעות שטף דיבור"
-      },
-      {
-        "@type": "MedicalTherapy",
-        "name": "טיפול בתפקודי פה",
-        "description": "טיפול בתפקודי פה, דחיקת לשון ושיפור תפקוד השרירים"
-      },
-      {
-        "@type": "MedicalTherapy",
-        "name": "שיפור מובנות דיבור",
-        "description": "שיפור מובנות הדיבור והבהרת ההגייה"
-      }
-    ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "תחומי טיפול",
+      "itemListElement": organizationData.serviceType.map(name => ({
+        "@type": "Offer",
+        "itemOffered": { "@type": "MedicalTherapy", name }
+      }))
+    },
     "areaServed": {
       "@type": "Country",
       "name": "ישראל"
@@ -117,7 +96,7 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
     "url": baseUrl,
     "image": `${baseUrl}/images/logo.png`,
     "telephone": "+972-50-679-6209",
-    "email": "hadas.toda@gmail.com",
+    "email": "hadas.toda.info@gmail.com",
     "worksFor": {
       "@id": `${baseUrl}/#organization`
     },
@@ -136,7 +115,7 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
     ],
     "alumniOf": {
       "@type": "EducationalOrganization",
-      "name": "אוניברסיטה"
+      "name": "אוניברסיטת תל אביב"
     }
   };
 
@@ -164,7 +143,7 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
     "@id": `${baseUrl}/blog/${pageData.slug}#article`,
     "headline": pageData.title,
     "description": pageData.description,
-    "image": pageData.image ? `${baseUrl}${pageData.image}` : `${baseUrl}/images/logo.png`,
+    "image": new URL(pageData.image || "/images/logo.png", baseUrl).href,
     "author": {
       "@id": `${baseUrl}/#person`
     },
@@ -202,7 +181,7 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
       "serviceUrl": `${baseUrl}/online-therapy`,
       "serviceSmsNumber": "+972-50-679-6209"
     },
-    "medicalSpecialty": "Speech-Language Pathology",
+    "medicalSpecialty": "SpeechPathology",
     "serviceType": [
       "קלינאית תקשורת אונליין",
       "טיפול גמגום אונליין",
@@ -274,13 +253,13 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
       structuredData = [organizationData];
   }
 
-  return (
-    <Helmet>
-      {structuredData.map((data, index) => (
-        <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
-      ))}
-    </Helmet>
-  );
+  return structuredData.map((data, index) => <Schema key={index} value={data} />);
 };
+
+// Keep page-specific scripts in the React subtree so navigation unmounts them.
+export function Schema({ value }) {
+  const json = JSON.stringify(value).replaceAll('<', '\\u003c');
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+}
 
 export default StructuredData;

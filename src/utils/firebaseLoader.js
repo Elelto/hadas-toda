@@ -2,12 +2,16 @@ import { db } from '../services/firebase';
 import { doc, getDoc, collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { loadLocalYamlContent } from './localYamlLoader';
 
+// Set by scripts/prerender.mjs: static pages use the content prepared for this build.
+const builtContentOnly = () => window.__PRERENDER_INJECTED?.builtContent === true;
+
 /**
  * Loads a single document from Firestore. Falls back to YAML if not found.
  * @param {string} collectionName - 'pages' or 'components'
  * @param {string} docId - e.g. 'home', 'about', 'header'
  */
 export const loadFirebaseContent = async (collectionName, docId) => {
+  if (builtContentOnly()) return loadLocalYamlContent(`/content/${collectionName}/${docId}.yml`);
   try {
     console.log(`🔍 Loading Firebase content from: ${collectionName}/${docId}`);
     const docRef = doc(db, collectionName, docId);
@@ -36,6 +40,7 @@ export const loadFirebaseContent = async (collectionName, docId) => {
  * @param {string} orderDirection - 'asc' or 'desc'
  */
 export const loadFirebaseCollection = async (collectionName, orderByField = null, orderDirection = 'desc') => {
+  if (builtContentOnly()) return [];
   try {
     console.log(`🔍 Loading Firebase collection: ${collectionName}`);
     const colRef = collection(db, collectionName);

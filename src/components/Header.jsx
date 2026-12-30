@@ -48,6 +48,13 @@ export default function Header() {
     }
   };
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const closeOnEscape = e => { if (e.key === 'Escape') setIsMenuOpen(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [isMenuOpen]);
+
   // Lock body scroll when mobile menu is open
   useEffect(() => {
     if (isMenuOpen) {
@@ -124,6 +131,7 @@ export default function Header() {
             onClick={toggleMenu}
             className="mobile-menu-button"
             aria-label="תפריט"
+            aria-expanded={isMenuOpen}
           >
             {isMenuOpen ? '✕' : '☰'}
           </button>

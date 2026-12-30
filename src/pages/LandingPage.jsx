@@ -1,5 +1,6 @@
 import React from 'react';
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import NotFound from './NotFound';
 import LandingLayout from '../components/LandingLayout';
 import { landingPagesData } from '../data/landingPagesData';
 
@@ -9,7 +10,7 @@ const LandingPage = () => {
   const pageData = landingPagesData[problemSlug];
   
   if (!pageData) {
-    return <Navigate to="/" replace />;
+    return <NotFound />;
   }
 
   let normalizedVariant = 'A';

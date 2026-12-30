@@ -18,7 +18,7 @@
   box-sizing: border-box;
   /* Placeholder gradient until image is available */
   background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
-  background-image: url('/images/uploads/Gemini_Generated_Image_2hy4r32hy4r32hy4.png');
+  background-image: url('/images/online-hero.webp');
   background-size: cover;
   background-position: center;
   border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
@@ -619,3 +619,6 @@
     }
 }
 
+.online-therapy-page .bb-hero .bb-btn {
+    white-space: nowrap;
+}

@@ -1,4 +1,5 @@
 import React from 'react';
+import InitialContent from './InitialContent';
 import '../styles/skeleton.css';
 
 const SkeletonLoader = () => {
@@ -129,4 +130,6 @@ const SkeletonLoader = () => {
   );
 };
 
-export default SkeletonLoader;
+export default function LoadingPage() {
+  return <InitialContent><SkeletonLoader /></InitialContent>;
+}

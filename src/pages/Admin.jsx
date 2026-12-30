@@ -8,10 +8,9 @@ import { loadFirebaseContent, loadFirebaseCollection } from '../utils/firebaseLo
 import { load } from 'js-yaml';
 import defaultFooterYaml from '../content/components/footer.yml?raw';
 import defaultHeaderYaml from '../content/components/header.yml?raw';
-import { migrateDataToFirebase } from '../utils/migrateData';
 import { 
   FaChartBar, FaFileAlt, FaPenSquare, FaCog, FaSignOutAlt, 
-  FaComments, FaRocket, FaTrash, FaEdit, FaPlus, 
+  FaComments, FaTrash, FaEdit, FaPlus, 
   FaSave, FaCamera, FaImage, FaTimes, FaUser, FaFilePdf 
 } from 'react-icons/fa';
 import { convertPdfToImage } from '../utils/pdfToImage';
@@ -25,15 +24,12 @@ const Admin = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ text: '', type: '' }); // type: 'success' | 'error'
 
-  // Migration State
-  const [migrating, setMigrating] = useState(false);
-  const [migrationLogs, setMigrationLogs] = useState([]);
-
   // Data States
   const [blogPosts, setBlogPosts] = useState([]);
   const [editingBlogPost, setEditingBlogPost] = useState(null); // null, 'new', or post object
   const [editingPage, setEditingPage] = useState('home'); // 'home', 'about', 'services', 'contact', 'testimonials'
   const [pageData, setPageData] = useState(null);
+  const [pageError, setPageError] = useState(false);
   const [componentError, setComponentError] = useState(false);
   const [componentData, setComponentData] = useState(null);
   const [editingComponent, setEditingComponent] = useState('header'); // 'header', 'footer'
@@ -75,9 +71,19 @@ const Admin = () => {
 
   // Load page data when changing page tab or page selection
   useEffect(() => {
-    if (user && activeTab === 'pages') {
-      loadPageToEdit(editingPage);
-    }
+    if (!user || activeTab !== 'pages') return;
+    let current = true;
+    setPageData(null);
+    setPageError(false);
+    // Saving replaces the whole document, so only the live copy may be edited.
+    getDoc(doc(db, 'pages', editingPage)).then(snapshot => {
+      if (!current) return;
+      if (snapshot.exists()) setPageData(snapshot.data());
+      else setPageError(true);
+    }).catch(() => {
+      if (current) setPageError(true);
+    });
+    return () => { current = false; };
   }, [user, activeTab, editingPage]);
 
   // Load component data when changing component tab
@@ -103,13 +109,6 @@ const Admin = () => {
     return () => { current = false; };
   }, [user, activeTab, editingComponent]);
 
-  const loadPageToEdit = async (pageId) => {
-    setLoading(true);
-    const data = await loadFirebaseContent('pages', pageId);
-    setPageData(data || {});
-    setLoading(false);
-  };
-
   const handleLogout = async () => {
     try {
       await signOut(auth);
@@ -122,27 +121,6 @@ const Admin = () => {
   const showMsg = (text, type = 'success') => {
     setMessage({ text, type });
     setTimeout(() => setMessage({ text: '', type: '' }), 5000);
-  };
-
-  // 2. Migration Trigger
-  const runMigration = async () => {
-    if (!window.confirm('האם את/ה בטוח/ה שברצונך להעביר את כל קבצי ה-YAML וה-Markdown המקומיים ל-Firebase? פעולה זו תדרוס נתונים קיימים ב-Firebase.')) {
-      return;
-    }
-    setMigrating(true);
-    setMigrationLogs([]);
-    try {
-      await migrateDataToFirebase((logs) => {
-        setMigrationLogs(logs);
-      });
-      showMsg('המיגרציה הושלמה בהצלחה!');
-      fetchBlogPosts();
-      fetchTestimonialsCount();
-    } catch (error) {
-      showMsg('שגיאה במיגרציה: ' + error.message, 'error');
-    } finally {
-      setMigrating(false);
-    }
   };
 
   // 3. Image Upload Utility
@@ -407,48 +385,18 @@ const Admin = () => {
                   </div>
                 </div>
               </div>
-
-              {/* Migration Utility Box */}
-              <div className="panel-card" style={{ marginTop: '2rem' }}>
-                <div className="panel-header">
-                  <h2>סנכרון ראשוני ל-Firebase</h2>
-                </div>
-                <p style={{ marginBottom: '1.5rem', color: '#666' }}>
-                  אם זו הפעם הראשונה שאת/ה מפעיל/ה את המערכת החדשה, לחץ/י על הכפתור למטה כדי להעתיק את כל התוכן הקיים מהקוד ישירות למסד הנתונים של Firebase. זה יבצע העלאה אוטומטית של כל הדפים והבלוגים.
-                </p>
-                <button 
-                  onClick={runMigration} 
-                  className="btn-add" 
-                  disabled={migrating}
-                  style={{ background: migrating ? '#999' : 'linear-gradient(90deg, var(--secondary) 0%, var(--bali-hai) 100%)' }}
-                >
-                  {migrating ? 'מעביר נתונים...' : (
-                    <>
-                      <FaRocket className="btn-icon" style={{ marginLeft: '8px' }} />
-                      העבר תוכן קיים ל-Firebase
-                    </>
-                  )}
-                </button>
-
-                {migrationLogs.length > 0 && (
-                  <div className="migration-log-box">
-                    {migrationLogs.map((logLine, idx) => (
-                      <div key={idx}>{logLine}</div>
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
           )}
 
           {/* TAB: Pages Content Editing */}
-          {activeTab === 'pages' && pageData && (
+          {activeTab === 'pages' && (
             <div className="panel-card">
               <div className="panel-header">
                 <h2>עריכת תוכן עמודים</h2>
                 <select 
                   value={editingPage} 
-                  onChange={(e) => setEditingPage(e.target.value)}
+                  disabled={loading}
+                  onChange={(e) => { setPageData(null); setEditingPage(e.target.value); }}
                   className="login-input"
                   style={{ width: '220px', marginTop: 0 }}
                 >
@@ -460,7 +408,9 @@ const Admin = () => {
                 </select>
               </div>
 
-              {loading ? (
+              {pageError ? (
+                <p role="alert">טעינת העמוד נכשלה. בדקו את החיבור וטענו מחדש לפני עריכה.</p>
+              ) : !pageData || loading ? (
                 <h3>טוען נתוני עמוד...</h3>
               ) : (
                 <form onSubmit={savePageData} className="admin-form">
@@ -1108,7 +1058,7 @@ const Admin = () => {
                           </div>
                         </div>
                       ))}
-                      {blogPosts.length === 0 && <p>לא נמצאו פוסטים בבלוג. אנא בצע סנכרון ראשוני או הוסף פוסט חדש.</p>}
+                      {blogPosts.length === 0 && <p>לא נמצאו פוסטים בבלוג. הוסיפו פוסט חדש.</p>}
                     </div>
                   )}
                 </div>

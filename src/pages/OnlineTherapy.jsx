@@ -1,3 +1,4 @@
+import { phoneError } from '../utils/phone';
 import React, { useEffect, useState, useRef } from 'react';
 import SEOHead from '../components/SEOHead';
 import StructuredData from '../components/StructuredData';
@@ -83,14 +84,8 @@ const OnlineTherapy = () => {
         if (!formData.user_name.trim()) errors.user_name = 'נא להזין שם';
         if (!formData.user_email.trim()) errors.user_email = 'נא להזין כתובת אימייל';
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.user_email)) errors.user_email = 'כתובת האימייל אינה תקינה';
-        const phone = formData.user_phone.replace(/[\s()-]/g, '');
-        const localNumber = /^(0[2-489]\d{7}|05\d{8}|07[2-9]\d{7})$/.test(phone);
-        const internationalNumber = /^\+[1-9]\d{6,14}$/.test(phone);
-        if (!phone) {
-            errors.user_phone = 'נא להזין מספר טלפון';
-        } else if (!localNumber && !internationalNumber) {
-            errors.user_phone = 'הזינו מספר ישראלי או מספר בינלאומי שמתחיל בסימן + ובקידומת המדינה';
-        }
+        const invalidPhone = phoneError(formData.user_phone);
+        if (invalidPhone) errors.user_phone = invalidPhone;
         if (!formData.message.trim()) errors.message = 'נא להזין הודעה';
         setFormErrors(errors);
         return Object.keys(errors).length === 0;

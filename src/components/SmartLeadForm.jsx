@@ -1,3 +1,4 @@
+import { phoneError } from '../utils/phone';
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, Phone, Mail, User, CheckCircle, ArrowLeft } from 'lucide-react';
 import '../styles/landing-page.css';
@@ -62,12 +63,8 @@ const SmartLeadForm = ({ subject, formLogic, ctaName, onComplete }) => {
     const errors = {};
     if (!formData.name.trim()) errors.name = 'נא להזין שם';
     
-    const phone = formData.phone.replace(/[\s-]/g, '');
-    if (!phone) {
-      errors.phone = 'נא להזין מספר טלפון';
-    } else if (!/^(0[2-489]\d{7}|05\d{8}|07[2-9]\d{7})$/.test(phone)) {
-      errors.phone = 'מספר הטלפון אינו תקין';
-    }
+    const invalidPhone = phoneError(formData.phone);
+    if (invalidPhone) errors.phone = invalidPhone;
 
     setFormErrors(errors);
     return Object.keys(errors).length === 0;

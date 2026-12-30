@@ -1,3 +1,4 @@
+import { phoneError } from '../utils/phone';
 import React, { useState, useEffect, useRef } from 'react';
 import { loadYamlContent } from '../utils/yamlLoader';
 import AOS from 'aos';
@@ -137,12 +138,8 @@ export default function Contact() {
       errors.user_email = 'כתובת האימייל אינה תקינה';
     }
 
-    const phone = formData.user_phone.replace(/[\s-]/g, '');
-    if (!phone) {
-      errors.user_phone = 'נא להזין מספר טלפון';
-    } else if (!/^(0[2-489]\d{7}|05\d{8}|07[2-9]\d{7})$/.test(phone)) {
-      errors.user_phone = 'מספר הטלפון אינו תקין';
-    }
+    const invalidPhone = phoneError(formData.user_phone);
+    if (invalidPhone) errors.user_phone = invalidPhone;
 
     if (!formData.message.trim()) {
       errors.message = 'נא להזין הודעה';
@@ -303,7 +300,6 @@ export default function Contact() {
         "latitude": "32.0851",
         "longitude": "34.8255"
       },
-      "openingHours": "Mo-Th 09:00-18:00",
       "sameAs": [
         "https://www.facebook.com/profile.php?id=61566802899787",
         "https://www.instagram.com/hadas_toda/"

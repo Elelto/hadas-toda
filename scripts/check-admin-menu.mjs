@@ -1,7 +1,7 @@
 // Run from the repository root. No Firebase SDK, credentials or external requests.
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
-import puppeteer from 'puppeteer';
+import { launchBrowser } from './browser.mjs';
 
 async function check(test, fixture) {
   const server = await createServer({
@@ -25,7 +25,7 @@ async function check(test, fixture) {
   try {
     await server.listen();
     const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
-    browser = await puppeteer.launch();
+    browser = await launchBrowser();
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
