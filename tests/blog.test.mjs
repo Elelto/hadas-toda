@@ -132,21 +132,32 @@ test('preview and draft never enqueue a deploy, an interrupted hook retries with
   assert.equal(requests, 3);
 });
 
-test('initial import requires complete review, rejects stale choices, and cannot run twice', async () => {
-  const candidates = migration.inventory([post], [{ ...post, title: 'ישן' }], ['old']);
-  const plan = candidates.map(({ slug, fingerprint }) => ({
-    slug, fingerprint, decision: slug === 'old' ? 'exclude' : 'publish:cloud'
-  }));
-  assert.throws(() => migration.initialRelease(candidates, []));
-  assert.throws(() => migration.initialRelease(candidates, plan.map(x => ({ ...x, decision: '' }))));
-  assert.throws(() => migration.initialRelease(candidates, plan.map(x => ({ ...x, fingerprint: 'stale' }))));
+test('only the ten reviewed Firestore documents can initialize the blog, once', async () => {
+  const posts = (await source.buildSnapshot({})).posts;
+  const docs = posts.map(p => ({ id: p.slug, data: () => p }));
+  const { active, removed } = JSON.parse(readFileSync('server/blog/initial-selection.json'));
+  const inventory = { docs };
+  assert.equal(docs.length, 10);
+  assert.equal(removed.length, 7);
+  assert.throws(() => migration.initialRelease({ docs: docs.slice(1) }));
+  assert.throws(() => migration.initialRelease({ docs: [...docs, docs[0]] }));
+  assert.throws(() => migration.initialRelease({ docs: [docs[1], ...docs.slice(1)] }));
+  assert.throws(() => migration.initialRelease({ docs: [
+    { id: docs[0].id, data: () => ({ ...posts[0], title: 'changed' }) }, ...docs.slice(1)
+  ] }), /changed/);
   const db = memoryStore();
   db.rows.clear();
-  await migration.initialize(db, () => candidates, plan);
-  assert.equal((await readSnapshot(db)).posts[0].title, post.title);
-  await save(db, { action: 'delete', slug, expected: 1 });
-  await assert.rejects(migration.initialize(db, () => candidates, plan), /already initialized/);
-  assert.deepEqual((await readSnapshot(db)).posts, []);
+  db.collection = () => ({ get: async () => inventory });
+  await migration.initialize(db);
+  assert.deepEqual((await readSnapshot(db)).posts.map(p => p.slug).sort(), Object.keys(active).sort());
+  for (const file of removed) {
+    const old = file.slice(11, -3);
+    await assert.rejects(save(db, { ...publish, slug: old, post: { ...post, slug: old } }), /invalid-slug/);
+    assert.throws(() => migration.initialRelease({ docs: [{ id: old }, ...docs.slice(1)] }));
+  }
+  await save(db, { action: 'delete', slug: docs[0].id, expected: 1 });
+  await assert.rejects(migration.initialize(db), /already initialized/);
+  assert.equal((await readSnapshot(db)).posts.length, 9);
 });
 
 test('browser migration and public routes cannot reload the legacy collection', () => {

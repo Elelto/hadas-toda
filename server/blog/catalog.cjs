@@ -12,7 +12,9 @@ function check(condition, code = 'invalid-article') {
   if (!condition) throw new BlogError(400, code);
 }
 const positive = n => Number.isSafeInteger(n) && n > 0;
-const validSlug = s => typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length <= 128;
+// Keep intentionally removed addresses reserved without retaining the article bodies.
+const removed = new Set(require('./initial-selection.json').removed.map(file => file.slice(11, -3)));
+const validSlug = s => !removed.has(s) && typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length <= 128;
 const plain = (s, length) => typeof s === 'string' && s.length <= length && !/[<>\u0000]/.test(s);
 
 // Allow-list only fields intended for readers. Neither admin metadata nor raw HTML

@@ -56,6 +56,49 @@
   to = "/landing/:splat"
   status = 200
 
+# Permanently retired by the owner. Force 404 even if an old file is copied back.
+[[redirects]]
+  from = "/blog/adhd-language-development"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/safe-swallowing-elderly"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/stroke-communication-rehabilitation"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/tbi-speech-rehabilitation"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/acquired-communication-disorders-adults"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/communication-with-autistic-children"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/dyslexia-beyond-reading"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
 # Existing prerendered articles shadow this rule. Missing ones must not serve the SPA.
 [[redirects]]
   from = "/blog/*"

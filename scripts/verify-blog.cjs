@@ -6,7 +6,7 @@ const { verifyRevision } = require('./blog-source.cjs');
 async function verify() {
   const snapshot = require('../.blog-build/snapshot.json');
   const dist = path.resolve(__dirname, '../dist');
-  // Older checkouts contain tracked copies under public/content/blog.
+  // A reused workspace may still contain raw Markdown from an older checkout.
   // Never ship them, including when the last article has been removed.
   fs.rmSync(path.join(dist, 'content/blog'), { recursive: true, force: true });
   const expected = snapshot.posts.map(p => p.slug).sort();
