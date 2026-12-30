@@ -150,3 +150,6 @@ public/images/recommendation/optimized/
 
 # Build output and private, locally reviewed import decisions
 .blog-build/
+
+# Standalone local editor demo
+.blog-beta/

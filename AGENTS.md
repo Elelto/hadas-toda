@@ -29,6 +29,8 @@ On the maintained Windows checkout, start-local.cmd starts the isolated site at 
 
 ## Publishing review handoff
 
+- See the [isolated beta guide](docs/publishing-beta-he.md) for the editor demo and local Auth + Firestore integration tests. Keep the static demo separate from the site build.
+
 - Start with [the authorized operator checklist](docs/firebase-handoff-he.md) and [local checks](docs/blog-publishing.md). Production login, billing, role assignment, data migration and deployment are separate from code review.
 - The candidate rules are in [draft #13](https://github.com/Elelto/hadas-toda/pull/13). Never use them as an unreviewed replacement for active rules. No safety check should require a write against production.
 - Keep the editor service separate from Netlify. Never add a Firebase service key, editor list, initializer credentials or build hook to the site build. A release must fail without an authenticated, complete snapshot. The public site and server are not enabled by this branch.
