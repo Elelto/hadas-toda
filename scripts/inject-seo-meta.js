@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const matter = require('gray-matter');
+const onlineConsultation = require('../src/data/onlineConsultation.json');
 
 const DIST = path.join(__dirname, '../dist');
 const BASE_URL = 'https://hadas-toda.co.il';
@@ -25,17 +26,17 @@ const PAGE_META = {
   },
   '/online-therapy': {
     title: 'קלינאית תקשורת אונליין | הדס תודה M.A - טיפול מרחוק בגמגום, קול והיגוי',
-    description: 'טיפול אונליין בעברית לילדים ולמבוגרים עם הדס תודה, קלינאית תקשורת. פנו לבדיקת התאמה למפגשי זום. פונים מחו״ל? בררו מראש אם השירות זמין במיקומכם.',
+    description: onlineConsultation.description,
     keywords: 'קלינאית תקשורת אונליין, הדס תודה אונליין, טיפול גמגום אונליין, קלינאית תקשורת זום, טיפול קול מרחוק, טיפול בצרידות אונליין, טיפול שפה מרחוק, קלינאית תקשורת ישראל, קלינאית תקשורת מרחוק',
     canonical: BASE_URL + '/online-therapy',
     ogTitle: 'קלינאית תקשורת אונליין | הדס תודה M.A',
-    ogDescription: 'הדס תודה - קלינאית תקשורת אונליין M.A. טיפול בגמגום, צרידות וקול דרך זום - מהבית, בכפוף לבדיקת התאמה וזמינות',
+    ogDescription: onlineConsultation.description,
     schema: JSON.stringify({
       "@context": "https://schema.org",
       "@type": "MedicalBusiness",
       "@id": BASE_URL + "/online-therapy#online-service",
       "name": "הדס תודה - קלינאית תקשורת אונליין",
-      "description": "טיפולי קלינאות תקשורת אונליין עם הדס תודה M.A. טיפול בגמגום, צרידות, קול והיגוי דרך זום",
+      "description": onlineConsultation.description,
       "url": BASE_URL + "/online-therapy",
       "telephone": "+972-50-679-6209",
       "availableChannel": {
@@ -44,7 +45,6 @@ const PAGE_META = {
         "availableLanguage": "he",
         "serviceUrl": BASE_URL + "/online-therapy"
       },
-      "areaServed": { "@type": "Country", "name": "ישראל" },
       "medicalSpecialty": "Speech-Language Pathology"
     }),
     faqSchema: JSON.stringify({
