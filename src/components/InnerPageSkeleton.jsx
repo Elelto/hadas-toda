@@ -1,4 +1,5 @@
 import React from 'react';
+import InitialContent from './InitialContent';
 import '../styles/skeleton.css';
 
 const InnerPageSkeleton = () => {
@@ -36,4 +37,6 @@ const InnerPageSkeleton = () => {
   );
 };
 
-export default InnerPageSkeleton;
+export default function LoadingPage() {
+  return <InitialContent><InnerPageSkeleton /></InitialContent>;
+}

@@ -1,0 +1,23 @@
+{
+  "active": {
+    "adult-stuttering-treatment": "eee7febfa41eed51bb9aed48900e6656a2a26b37597d7b543ee1340e9e4601ce",
+    "anxiety-language-function": "9f13e3cab873b9ab112d08332aec87df5ff2576f2ea0a1111b1229e3605c2be6",
+    "bilingual-language-development": "f2d253e7b4b7ca70da19c5eb513669eed5ad709e9e76394e2e71e7972cddf89f",
+    "childhood-apraxia-guide": "ba2b1fd3a896d41467c473acf924da4ea94fb09bb630e18f0a1b7d530ab7722d",
+    "daily-voice-exercises": "a4adec85bd704a8d7d5e5bc1042eddbb3496c11f0f10a1a5ebf587f7620ec60d",
+    "early-intervention-language-disorders": "f00c847953c9e301666bf2b9f48cc597dcd24b85c1461b511c201e6b3157fecc",
+    "language-development-delay": "195f449be9a5eb9ba6b9b2e996be6ca4046de8fa6f584be3f45a7ce03d636e0c",
+    "voice-disorders-children": "2ed1937713d13381cd3939478064608ceb40239d95d013d1ffcffa5079d099ee",
+    "voice-hoarseness-elderly": "6a7cbf57130ea0a71f4bac435282c86b2b002a45187d242767ca309dbd984240",
+    "word-retrieval-vs-stuttering": "1801d8fd1dfb5969bc2cea1337c015c1980aba3305f2e3746f02e37aebbd727c"
+  },
+  "removed": [
+    "2025-03-05-adhd-language-development.md",
+    "2025-04-01-safe-swallowing-elderly.md",
+    "2025-04-10-stroke-communication-rehabilitation.md",
+    "2025-04-15-tbi-speech-rehabilitation.md",
+    "2025-05-01-acquired-communication-disorders-adults.md",
+    "2025-05-05-communication-with-autistic-children.md",
+    "2025-05-15-dyslexia-beyond-reading.md"
+  ]
+}
