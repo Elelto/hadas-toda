@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import onlineConsultation from '../data/onlineConsultation.json';
 
 const StructuredData = ({ type = 'organization', pageData = {} }) => {
   const baseUrl = 'https://hadas-toda.co.il';
@@ -189,7 +190,7 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
     "@id": `${baseUrl}/online-therapy#online-service`,
     "name": "הדס תודה - קלינאית תקשורת אונליין",
     "alternateName": "Hadas Toda Online Speech Therapy",
-    "description": "טיפולי קלינאות תקשורת אונליין עם הדס תודה M.A. טיפול מקצועי בגמגום, צרידות, בעיות קול והיגוי מהבית דרך זום",
+    "description": onlineConsultation.description,
     "url": `${baseUrl}/online-therapy`,
     "telephone": "+972-50-679-6209",
     "priceRange": "$$",
@@ -200,10 +201,6 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
       "availableLanguage": "he",
       "serviceUrl": `${baseUrl}/online-therapy`,
       "serviceSmsNumber": "+972-50-679-6209"
-    },
-    "areaServed": {
-      "@type": "Country",
-      "name": "IL"
     },
     "medicalSpecialty": "Speech-Language Pathology",
     "serviceType": [
