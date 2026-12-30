@@ -1,7 +1,11 @@
 # הגדרות Netlify
 [build]
   publish = "dist"
-  command = "npm run build"
+  command = "BLOG_SOURCE=firestore npm run build"
+
+[functions.blog]
+  node_bundler = "esbuild"
+  external_node_modules = ["firebase-admin", "@google-cloud/firestore"]
 
 # הפעלת Netlify Identity
 [context.production]
@@ -51,6 +55,66 @@
   from = "/landing/*"
   to = "/landing/:splat"
   status = 200
+
+# Permanently retired by the owner. Force 404 even if an old file is copied back.
+[[redirects]]
+  from = "/blog/adhd-language-development"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/safe-swallowing-elderly"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/stroke-communication-rehabilitation"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/tbi-speech-rehabilitation"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/acquired-communication-disorders-adults"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/communication-with-autistic-children"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/blog/dyslexia-beyond-reading"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+# Existing prerendered articles shadow this rule. Missing ones must not serve the SPA.
+[[redirects]]
+  from = "/blog/*"
+  to = "/blog-missing.html"
+  status = 404
+
+[[redirects]]
+  from = "/content/blog/*"
+  to = "/blog-missing.html"
+  status = 404
+  force = true
+
+[[headers]]
+  for = "/blog-release.json"
+  [headers.values]
+    Cache-Control = "no-store"
 
 # הגדרת ברירת מחדל לכל הנתיבים האחרים
 [[redirects]]

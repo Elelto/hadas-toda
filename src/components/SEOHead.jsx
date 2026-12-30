@@ -22,7 +22,7 @@ const SEOHead = ({
   // so the canonical must carry the trailing slash to match the final URL.
   const canonicalPath = canonicalUrl && !canonicalUrl.endsWith('/') ? `${canonicalUrl}/` : canonicalUrl;
   const fullCanonicalUrl = canonicalPath ? `${siteUrl}${canonicalPath}` : `${siteUrl}/`;
-  const imageUrl = ogImage ? `${siteUrl}${ogImage}` : defaultImage;
+  const imageUrl = ogImage ? new URL(ogImage, siteUrl).href : defaultImage;
 
   return (
     <>

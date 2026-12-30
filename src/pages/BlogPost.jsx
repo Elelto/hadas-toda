@@ -1,49 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { useParams, Link } from 'react-router-dom';
 import '../styles/blog.css';
 import blogPosts from '../data/blogPosts';
 import SEOHead from '../components/SEOHead';
 import StructuredData from '../components/StructuredData';
-import { loadFirebaseCollection } from '../utils/firebaseLoader';
 import OptimizedImage from '../components/OptimizedImage';
 
 export default function BlogPost() {
   const { slug } = useParams();
-  const navigate = useNavigate();
-  const [posts, setPosts] = useState(blogPosts);
-
-  // Load from Firebase on mount
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const firebasePosts = await loadFirebaseCollection('blog', 'date', 'desc');
-        if (firebasePosts && firebasePosts.length > 0) {
-          const formatted = firebasePosts.map(p => ({
-            ...p,
-            date: p.formattedDate || p.date
-          }));
-          setPosts(formatted);
-        }
-      } catch (err) {
-        console.error('Error loading posts from Firebase, using static fallback:', err);
-      }
-    };
-    fetchPosts();
-  }, []);
-  
-  // מציאת המאמר המבוקש לפי ה-slug
+  const posts = blogPosts;
   const post = posts.find(post => post.slug === slug);
-  
-  // אם המאמר לא נמצא, מעבר לעמוד הבלוג הראשי
-  useEffect(() => {
-    if (posts.length > 0 && !post) {
-      navigate('/blog');
-    }
-  }, [post, navigate, posts]);
-  
-  // אם המאמר לא נמצא, לא מציגים כלום בזמן שמתבצע ניתוב מחדש
-  if (!post) return null;
-  
+  if (!post) return (
+    <div className="container">
+      <SEOHead noindex title="המאמר לא נמצא" description="מאמר זה אינו זמין" canonicalUrl="/blog/" />
+      <h1>המאמר לא נמצא</h1>
+      <Link to="/blog/">חזרה לבלוג</Link>
+    </div>
+  );
+
   // מציאת המאמרים הקודם והבא
   const currentIndex = posts.findIndex(p => p.slug === slug);
   const prevPost = currentIndex > 0 ? posts[currentIndex - 1] : null;
@@ -53,7 +27,7 @@ export default function BlogPost() {
     <>
       <SEOHead
         title={post.title}
-        description={post.excerpt || post.description}
+        description={post.excerpt || post.title}
         keywords={post.categories?.join(', ') || 'קלינאות תקשורת, בלוג'}
         canonicalUrl={`/blog/${slug}`}
         ogImage={post.image}
@@ -65,7 +39,7 @@ export default function BlogPost() {
           type: 'blogPost',
           slug: slug,
           title: post.title,
-          description: post.excerpt || post.description,
+          description: post.excerpt || post.title,
           image: post.image,
           datePublished: post.date,
           dateModified: post.lastModified || post.date,
@@ -77,7 +51,7 @@ export default function BlogPost() {
           {/* כותרת המאמר */}
           <header className="blog-post-header">
             <div className="blog-post-meta">
-              <span className="blog-post-date">{post.date}</span>
+              <span className="blog-post-date">{post.formattedDate}</span>
               <div className="blog-post-categories">
                 {post.categories.map(category => (
                   <span key={category} className={`blog-category ${category}`}>

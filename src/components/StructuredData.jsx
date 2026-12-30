@@ -163,7 +163,7 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
     "@id": `${baseUrl}/blog/${pageData.slug}#article`,
     "headline": pageData.title,
     "description": pageData.description,
-    "image": pageData.image ? `${baseUrl}${pageData.image}` : `${baseUrl}/images/logo.png`,
+    "image": pageData.image ? new URL(pageData.image, baseUrl).href : `${baseUrl}/images/logo.png`,
     "author": {
       "@id": `${baseUrl}/#person`
     },

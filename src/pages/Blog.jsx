@@ -3,35 +3,13 @@ import { Link } from 'react-router-dom';
 import blogPosts from '../data/blogPosts';
 import AOS from 'aos';
 import SEOHead from '../components/SEOHead';
-import { loadFirebaseCollection } from '../utils/firebaseLoader';
 import OptimizedImage from '../components/OptimizedImage';
 import '../styles/blog.css';
 
 export default function Blog() {
   const [filter, setFilter] = useState('all');
-  const [posts, setPosts] = useState(blogPosts);
+  const posts = blogPosts;
   const [filteredPosts, setFilteredPosts] = useState(blogPosts);
-
-  // Load from Firebase on mount
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const firebasePosts = await loadFirebaseCollection('blog', 'date', 'desc');
-        if (firebasePosts && firebasePosts.length > 0) {
-          // Map to match the existing properties
-          const formatted = firebasePosts.map(p => ({
-            ...p,
-            date: p.formattedDate || p.date // use hebrew date if available
-          }));
-          setPosts(formatted);
-          setFilteredPosts(filter === 'all' ? formatted : formatted.filter(post => post.categories.includes(filter)));
-        }
-      } catch (err) {
-        console.error('Error loading posts from Firebase, using static fallback:', err);
-      }
-    };
-    fetchPosts();
-  }, []);
 
   useEffect(() => {
     // Refresh AOS when posts are loaded
@@ -140,7 +118,7 @@ export default function Blog() {
                   </div>
                   <div className="blog-card-content">
                     <h3 className="blog-card-title">{post.title}</h3>
-                    <p className="blog-card-date">{post.date}</p>
+                    <p className="blog-card-date">{post.formattedDate}</p>
                     <p className="blog-card-excerpt">{post.excerpt}</p>
                     <Link 
                       to={`/blog/${post.slug}`} 
@@ -153,9 +131,9 @@ export default function Blog() {
                 </div>
               ))
             ) : (
-              <div className="no-posts-message">
-                לא נמצאו מאמרים בקטגוריה זו
-              </div>
+              <p className="no-posts-message">
+                {posts.length ? 'לא נמצאו מאמרים בקטגוריה זו' : 'כרגע אין מאמרים שפורסמו בבלוג.'}
+              </p>
             )}
           </div>
         </div>
