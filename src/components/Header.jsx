@@ -86,7 +86,7 @@ export default function Header() {
           if (items) {
             // Filter out 'ai-assessment' if it comes from YAML
             const filteredItems = items.filter(item => item.path !== '/ai-assessment');
-            setNavItems(filteredItems);
+            setNavItems(filteredItems.length ? filteredItems : getDefaultNavItems());
           } else {
             setNavItems(getDefaultNavItems());
           }
