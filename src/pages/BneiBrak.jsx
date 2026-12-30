@@ -2,7 +2,6 @@ import { phoneError } from '../utils/phone';
 import React, { useEffect, useState, useRef } from 'react';
 import { useHistoryUIState } from '../hooks/useHistoryUIState';
 import SEOHead from '../components/SEOHead';
-import StructuredData from '../components/StructuredData';
 import AOS from 'aos';
 import '../styles/bnei-brak.css';
 import { init, send } from '@emailjs/browser';
@@ -224,13 +223,6 @@ const BneiBrak = () => {
     }
   };
 
-  const seoData = {
-    title: "קלינאית תקשורת בבני ברק | הדס תודה M.A - אבחון וטיפול מקצועי",
-    description: "קלינאית תקשורת מוסמכת בבני ברק (M.A). מומחית בטיפול בגמגום, צרידות, בעיות קול ועיכוב שפתי לילדים ומבוגרים. קליניקה נגישה ונעימה בשיכון ג'. התקשרו: 050-679-6209",
-    keywords: "קלינאית תקשורת בני ברק, טיפול בגמגום בבני ברק, קלינאית תקשורת לילדים בבני ברק, טיפול בצרידות, הדס תודה, מכון התפתחות הילד בני ברק, קלינאית תקשורת פרטית",
-    canonicalUrl: "/bnei-brak"
-  };
-
   const services = [
     {
       title: "טיפול בגמגום (Stuttering)",
@@ -297,8 +289,7 @@ const BneiBrak = () => {
 
   return (
     <>
-      <SEOHead {...seoData} />
-      <StructuredData type="bneiBrak" />
+      <SEOHead canonicalUrl="/bnei-brak" faqs={faqs} />
 
       <div className="bnei-brak-page-v2 page-reveal" onMouseMove={handleMouseMove}>
         {/* Modern Hero Section */}

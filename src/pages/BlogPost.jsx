@@ -2,7 +2,6 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import '../styles/blog.css';
 import SEOHead from '../components/SEOHead';
-import StructuredData from '../components/StructuredData';
 import InnerPageSkeleton from '../components/InnerPageSkeleton';
 import OptimizedImage from '../components/OptimizedImage';
 import NotFound from './NotFound';
@@ -24,35 +23,25 @@ export default function BlogPost() {
   const prevPost = currentIndex > 0 ? posts[currentIndex - 1] : null;
   const nextPost = currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
 
+  // המאמרים הקרובים ביותר בנושא, גם כשלמאמר עוד לא נבחרה קטגוריה
+  const shared = other => other.categories.filter(category => post.categories.includes(category)).length;
+  const relatedPosts = posts.filter(other => other.slug !== slug).sort((a, b) => shared(b) - shared(a)).slice(0, 3);
+
   return (
     <>
       <SEOHead
         title={post.title}
         description={post.excerpt || post.title}
-        keywords={post.categories?.join(', ') || 'קלינאות תקשורת, בלוג'}
         canonicalUrl={`/blog/${slug}`}
         ogImage={post.image}
-        ogType="article"
-      />
-      <StructuredData 
-        type="blogPost" 
-        pageData={{
-          type: 'blogPost',
-          slug: slug,
-          title: post.title,
-          description: post.excerpt || post.title,
-          image: post.image,
-          datePublished: post.date,
-          dateModified: post.date,
-          keywords: post.categories?.join(', ') || 'קלינאות תקשורת'
-        }}
+        article={{ title: post.title, date: post.date, sections: post.categories.map(categoryLabel) }}
       />
       <div className="blog-post-page page-reveal">
         <div className="container">
           {/* כותרת המאמר */}
           <header className="blog-post-header">
             <div className="blog-post-meta">
-              <span className="blog-post-date">{post.formattedDate || post.date}</span>
+              <time className="blog-post-date" dateTime={post.date}>{post.formattedDate || post.date}</time>
               <div className="blog-post-categories">
                 {post.categories.map(category => (
                   <span key={category} className={`blog-category ${category}`}>
@@ -67,7 +56,7 @@ export default function BlogPost() {
           
           {/* תמונת כותרת */}
           <div className="blog-post-featured-image">
-            <OptimizedImage src={post.image} alt={post.title} />
+            <OptimizedImage src={post.image} alt={post.title} loading="eager" />
           </div>
           
           {/* תוכן המאמר */}
@@ -75,25 +64,27 @@ export default function BlogPost() {
             <div dangerouslySetInnerHTML={{ __html: articleHtml(post.content) }} />
           </div>
           
-          {/* מידע על הכותב */}
+          {/* מידע על הכותבת */}
           <div className="blog-post-author">
             <div className="author-image">
-              <OptimizedImage 
-                src="/images/hadas-profile.jpg" 
-                alt="הדס תודה" 
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = "/images/logo.png";
-                  e.target.style.objectFit = "contain";
-                }}
-              />
+              <img src="/images/logo.png" alt="" style={{ objectFit: 'contain' }} />
             </div>
             <div className="author-info">
-              <h3>הדס תודה</h3>
-              <p>קלינאית תקשורת מומחית לשפה, דיבור וקול</p>
+              <h3><Link to="/about">הדס תודה</Link></h3>
+              <p>קלינאית תקשורת (M.A), בוגרת החוג להפרעות בתקשורת באוניברסיטת תל אביב</p>
             </div>
           </div>
-          
+
+          <aside className="blog-post-cta">
+            <h2>רוצים להתייעץ על התאמת טיפול?</h2>
+            <p>
+              המידע במאמר כללי ואינו מחליף הערכה אישית. אפשר לפנות אליי מהארץ ומחו״ל, ובשיחת היכרות
+              נבדוק יחד אם מתאים לכם <Link to="/online-therapy">מפגש בזום</Link> או <Link to="/bnei-brak">בקליניקה בבני ברק</Link>.
+              אפשר גם לקרוא על <Link to="/services">תחומי הטיפול</Link>.
+            </p>
+            <Link to="/contact" className="bb-btn bb-btn-primary">לפנייה ולהתייעצות</Link>
+          </aside>
+
           {/* ניווט בין מאמרים */}
           <div className="blog-post-navigation">
             {prevPost && (
@@ -119,9 +110,7 @@ export default function BlogPost() {
           <div className="related-posts">
             <h3 className="related-posts-title">מאמרים נוספים שעשויים לעניין אותך</h3>
             <div className="related-posts-grid">
-              {posts
-                .filter(p => p.slug !== slug && p.categories.some(cat => post.categories.includes(cat)))
-                .slice(0, 3)
+              {relatedPosts
                 .map(relatedPost => (
                   <div className="related-post-card" key={relatedPost.id}>
                     <Link to={`/blog/${relatedPost.slug}`}>

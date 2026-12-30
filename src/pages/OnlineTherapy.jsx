@@ -1,8 +1,7 @@
 import { phoneError } from '../utils/phone';
 import React, { useEffect, useState, useRef } from 'react';
 import SEOHead from '../components/SEOHead';
-import StructuredData from '../components/StructuredData';
-import onlineConsultation from '../data/onlineConsultation.json';
+import { Link } from 'react-router-dom';
 import AOS from 'aos';
 import '../styles/online-therapy.css';
 import '../styles/contact.css';
@@ -154,13 +153,6 @@ const OnlineTherapy = () => {
             });
     };
 
-    const seoData = {
-        title: "קלינאית תקשורת אונליין | הדס תודה M.A - טיפול מרחוק מקצועי",
-        description: onlineConsultation.description,
-        keywords: "קלינאית תקשורת אונליין, הדס תודה אונליין, טיפול גמגום אונליין, קלינאית תקשורת זום, טיפול קול מרחוק, טיפול בצרידות אונליין, טיפול שפה מרחוק, קלינאית תקשורת ישראל, קלינאית תקשורת מרחוק, טלרפואה קלינאות תקשורת",
-        canonicalUrl: "/online-therapy"
-    };
-
     const benefits = [
         {
             icon: <FaHome />,
@@ -227,6 +219,10 @@ const OnlineTherapy = () => {
 
     const faqs = [
         {
+            question: "אנחנו גרים בחו״ל. אפשר לפנות אלייך?",
+            answer: "כן, אפשר לפנות אליי בעברית גם מחוץ לישראל. בשיחת ההיכרות נברר היכן אתם נמצאים, אילו שעות נוחות לכם ואם אפשר לקיים את הטיפול ממקום השהייה שלכם."
+        },
+        {
             question: "האם טיפול אונליין יעיל כמו טיפול פרונטלי?",
             answer: "הבחירה בין זום למפגש בקליניקה תלויה במטרות הטיפול וביכולת להשתתף ולתרגל מול המסך. בשיחת ההיכרות נבדוק יחד מה מתאים לכם או לילדכם."
         },
@@ -277,8 +273,15 @@ const OnlineTherapy = () => {
 
     return (
         <>
-            <SEOHead {...seoData} />
-            <StructuredData type="onlineTherapy" pageData={{ faqs }} />
+            <SEOHead
+                canonicalUrl="/online-therapy"
+                faqs={faqs}
+                services={services.map(({ title, description }) => ({
+                    name: title,
+                    description,
+                    availableChannel: { '@type': 'ServiceChannel', name: 'זום', serviceUrl: 'https://hadas-toda.co.il/online-therapy/', availableLanguage: 'he' }
+                }))}
+            />
 
             <div className="online-therapy-page page-reveal">
                 {/* Hero Section with Aurora Theme */}
@@ -461,6 +464,9 @@ const OnlineTherapy = () => {
                                 </div>
                             ))}
                         </div>
+                        <p style={{ textAlign: 'center', marginTop: '2rem' }}>
+                            מעדיפים להיפגש פנים אל פנים? יש גם <Link to="/bnei-brak">קליניקה בבני ברק</Link>. אפשר לקרוא עוד על <Link to="/services">תחומי הטיפול</Link>.
+                        </p>
                     </div>
                 </section>
 

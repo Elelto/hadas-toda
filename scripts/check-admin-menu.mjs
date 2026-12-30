@@ -12,7 +12,7 @@ async function check(test, fixture) {
       name: 'local-fixtures',
       enforce: 'pre',
       resolveId(id) {
-        if (id.startsWith('firebase/') || id.endsWith('/services/firebase')) return '\0mock';
+        if (id.startsWith('firebase/') || /\/services\/firebase(Admin)?$/.test(id)) return '\0mock';
         if (id.endsWith('/utils/pdfToImage')) return '\0pdf';
       },
       load(id) {
@@ -84,7 +84,8 @@ await check(async (page, origin) => {
   assert.equal(await page.evaluate(() => window.writes), 0);
   console.log('PASS: legacy read, loading, save, empty guard, defaults, public reload');
 }, `
-export const db = {}, auth = {}, storage = {};
+export const app = {}, db = {}, auth = {}, storage = {};
+export const getFirestore = () => db;
 export const doc = (_, group, key) => group + '/' + key;
 export const collection = (_, group) => group;
 export const query = group => group;

@@ -53,6 +53,10 @@ export default function Footer() {
           <span className="separator">•</span>
           <Link to="/online-therapy">טיפול אונליין</Link>
           <span className="separator">•</span>
+          <Link to="/bnei-brak">קליניקה בבני ברק</Link>
+          <span className="separator">•</span>
+          <Link to="/blog">מאמרים</Link>
+          <span className="separator">•</span>
           <Link to="/contact">צור קשר</Link>
         </nav>
 
@@ -71,10 +75,10 @@ export default function Footer() {
             <a href={buildWhatsAppUrl(WHATSAPP_PHONE)} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
               <FaWhatsapp />
             </a>
-            <a href="#" aria-label="Facebook">
+            <a href="https://www.facebook.com/profile.php?id=61566802899787" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
               <FaFacebook />
             </a>
-            <a href="#" aria-label="Instagram">
+            <a href="https://www.instagram.com/hadas_toda/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
               <FaInstagram />
             </a>
           </div>

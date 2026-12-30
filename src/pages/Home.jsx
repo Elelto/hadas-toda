@@ -9,7 +9,6 @@ import '../styles/glass.css';
 import AuroraBackground from '../components/AuroraBackground';
 
 import SEOHead from '../components/SEOHead';
-import StructuredData from '../components/StructuredData';
 import { useBlogPosts } from '../hooks/useBlogPosts';
 import { categoryLabel } from '../data/blogCategories';
 import { getExperienceYearsLabel, getPatientsCountLabel } from '../utils/experience';
@@ -208,33 +207,10 @@ export default function Home() {
     return <HomeSkeleton />;
   }
 
-  // SEO structured data
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "MedicalBusiness",
-    "name": "הדס תודה - קלינאית תקשורת",
-    "description": "קלינאית תקשורת מוסמכת המתמחה בטיפול בגמגום, שפה, דיבור וקול לילדים ומבוגרים",
-    "url": "https://hadas-toda.co.il",
-    "telephone": "+972-50-679-6209",
-    "address": {
-      "@type": "PostalAddress",
-      "addressCountry": "IL",
-      "addressLocality": "ישראל"
-    },
-    "medicalSpecialty": "Speech-Language Pathology"
-  };
-
   return (
     <>
-      <StructuredData type="home" />
       <div className="home-page-v2 page-reveal">
-        <SEOHead
-          title="דף הבית"
-          description="הדס תודה - קלינאית תקשורת מוסמכת המתמחה בטיפול בגמגום, צרידות, בעיות קול ועיכוב שפתי לילדים ומבוגרים. טיפול מקצועי ואישי."
-          keywords="קלינאית תקשורת, גמגום, צרידות, בעיות קול, עיכוב שפתי, טיפול בדיבור, הדס תודה, ישראל"
-          canonicalUrl="/"
-          structuredData={structuredData}
-        />
+        <SEOHead canonicalUrl="/" />
 
         {/* Hero Section */}
         <section className="bb-hero home-hero-wrapper">

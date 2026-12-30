@@ -152,45 +152,9 @@ export default function About() {
     return <div className="error">שגיאה בטעינת התוכן</div>;
   }
 
-  // SEO structured data for about page
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "הדס תודה",
-    "jobTitle": "קלינאית תקשורת",
-    "description": "קלינאית תקשורת מוסמכת (M.A) עם התמחות בטיפולי קול, היגוי, גמגום, תפקודי פה ומובנות דיבור לילדים ומבוגרים",
-    "url": "https://hadas-toda.co.il/about",
-    "worksFor": {
-      "@type": "MedicalBusiness",
-      "name": "הדס תודה - קלינאית תקשורת"
-    },
-    "hasCredential": [
-      {
-        "@type": "EducationalOccupationalCredential",
-        "credentialCategory": "degree",
-        "educationalLevel": "Master's Degree",
-        "about": "קלינאות תקשורת"
-      }
-    ],
-    "knowsAbout": [
-      "טיפול בגמגום",
-      "טיפול בצרידות",
-      "בעיות קול",
-      "עיכוב שפתי",
-      "שיבושי היגוי",
-      "קלינאות תקשורת"
-    ]
-  };
-
   return (
     <div className="about-page page-reveal">
-      <SEOHead
-        title="אודות"
-        description="הדס תודה - קלינאית תקשורת מוסמכת (M.A) עם התמחות בטיפולי קול, היגוי, גמגום, תפקודי פה ומובנות דיבור."
-        keywords="הדס תודה, קלינאית תקשורת, M.A, ניסיון מקצועי, טיפול בקול, צרידות, אודות"
-        canonicalUrl="/about"
-        structuredData={structuredData}
-      />
+      <SEOHead canonicalUrl="/about" />
       <div className="reading-progress-container" aria-hidden="true">
         <div className="reading-progress-bar" style={{ width: `${scrollProgress}%` }}></div>
       </div>

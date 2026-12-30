@@ -40,7 +40,8 @@ function inspect() {
     headings: Array.from(document.querySelectorAll('h1')).filter(shown).map(h1 => h1.innerText.trim()),
     text: Array.from(main?.querySelectorAll('p') ?? []).filter(shown).map(p => p.innerText.trim()).join(' '),
     loading: !!main?.querySelector('.skeleton-page-wrapper'),
-    schemas: Array.from(document.querySelectorAll('script[type="application/ld+json"]'), node => JSON.parse(node.textContent)['@type']),
+    schemas: Array.from(document.querySelectorAll('script[type="application/ld+json"]'), node => JSON.parse(node.textContent)['@graph']),
+    links: Array.from(document.querySelectorAll('a[href^="/"]'), a => new URL(a.href).pathname),
     menu: document.querySelectorAll('header a').length
   };
 }
@@ -51,13 +52,22 @@ function checkPage(result, route) {
     assert.ok(values[0], `${route} empty ${selector}`);
   }
   for (const selector of ['link[rel="canonical"]', 'meta[property="og:url"]']) {
-    assert.equal(result.head[selector][0], 'https://hadas-toda.co.il' + route);
+    // The versions of a landing page share one address.
+    assert.equal(result.head[selector][0], 'https://hadas-toda.co.il' + route.replace(/variant-[abc]\/$/, ''));
   }
   assert.equal(result.headings.length, 1, `${route} headings ${JSON.stringify(result.headings)}`);
   assert.ok(result.headings[0] && result.text.length >= 50 && !result.loading, `${route} has no content`);
   assert.ok(!result.noindex, `${route} is hidden from search`);
   assert.ok(result.menu > 0, `${route} has no header links`);
-  assert.ok(result.schemas.filter(type => type === 'FAQPage').length <= 1, `${route} repeats its FAQ`);
+  assert.equal(result.schemas.length, 1, `${route} structured data`);
+  const graph = result.schemas[0];
+  const ids = graph.map(item => item['@id']);
+  assert.equal(new Set(ids).size, ids.length, `${route} describes the same thing twice`);
+  JSON.stringify(graph, (key, value) => {
+    const target = value?.['@id'];
+    if (target && Object.keys(value).length === 1) assert.ok(ids.includes(target), `${route} points to missing ${target}`);
+    return value;
+  });
 }
 
 const browser = await launchBrowser();
@@ -80,17 +90,23 @@ try {
   // 1. What search engines and AI crawlers receive: no JavaScript at all.
   const reader = await open(false);
   const titles = new Map();
+  const linked = new Set();
   for (const width of [390, 1440]) {
     await reader.setViewport({ width, height: 900 });
     for (const route of routes) {
       assert.equal((await reader.goto(origin + route)).status(), 200, route);
       const result = await reader.evaluate(inspect);
       checkPage(result, route);
+      for (const link of result.links) {
+        assert.ok(routes.includes(link), `${route} links to ${link}`);
+        if (link !== route) linked.add(link);
+      }
       titles.set(route, result.head.title[0]);
     }
   }
   const contentRoutes = routes.filter(route => !route.startsWith('/landing/'));
   assert.equal(new Set(contentRoutes.map(route => titles.get(route))).size, contentRoutes.length, 'Duplicate page titles');
+  assert.deepEqual(contentRoutes.filter(route => !linked.has(route)), [], 'No page links here');
 
   // 2. The application takes over without changing the title or losing the content.
   const live = await open(true);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { COMPONENTS, PAGES, cleanPost, readFirestore, readRepository } from '../scripts/content-source.mjs';
 import { articleHtml } from '../src/utils/articleHtml.js';
+import { pageSchema, SITE } from '../src/utils/schema.js';
 import { phoneError } from '../src/utils/phone.js';
 
 const text = stringValue => ({ stringValue });
@@ -63,4 +64,15 @@ test('phone numbers', () => {
     assert.equal(phoneError(valid), '', valid);
   }
   for (const invalid of ['', '12345', '050-123', '+972 50', '2025550123', 'abc']) assert.ok(phoneError(invalid), invalid);
+});
+
+test('an article names its author, its publisher and its place in the site', () => {
+  const url = SITE + '/blog/a/';
+  const graph = pageSchema({ url, title: 'כותרת | הדס תודה', description: 'תיאור', article: { title: 'כותרת', date: '2026-01-02', sections: [] } })['@graph'];
+  const find = type => graph.find(item => item['@type'] === type);
+  const article = find('BlogPosting');
+  assert.equal(find('Person')['@id'], article.author['@id']);
+  assert.deepEqual([article.headline, article.datePublished, 'articleSection' in article], ['כותרת', '2026-01-02', false]);
+  assert.deepEqual(find('BreadcrumbList').itemListElement.map(item => item.item), [SITE + '/', SITE + '/blog/', url]);
+  assert.equal(find('FAQPage'), undefined);
 });

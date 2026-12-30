@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { auth, db, storage } from '../services/firebase';
+import { auth, db, storage } from '../services/firebaseAdmin';
 import Auth from '../components/admin/Auth';
 import { loadFirebaseContent, loadFirebaseCollection } from '../utils/firebaseLoader';
 import { load } from 'js-yaml';

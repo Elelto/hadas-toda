@@ -34,9 +34,9 @@ let browser;
 
 async function render(route) {
   const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
   try {
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
     await page.setRequestInterception(true);
     page.on('request', request => {
       const local = request.url().startsWith(origin + '/') || request.url().startsWith('data:');
@@ -52,7 +52,7 @@ async function render(route) {
     if (errors.length) throw new Error(errors.join(', '));
     rendered.set(route, await page.content());
   } catch (error) {
-    throw new Error(`Cannot render ${route}: ${error.message}`);
+    throw new Error(`Cannot render ${route}: ${[error.message, ...errors].join(', ')}`);
   } finally {
     await page.close();
   }
@@ -66,7 +66,10 @@ try {
   await browser?.close();
   await server.close();
 }
-for (const [route, html] of rendered) await writePage(route, html);
+// Link straight to the final address, without the redirect from /about to /about/.
+const direct = html => html.replace(/(<a [^>]*href=")(\/[^"#?]*[^"#?/])(?=["#?])/g,
+  (match, start, href) => rendered.has(href + '/') ? start + href + '/' : match);
+for (const [route, html] of rendered) await writePage(route, direct(html));
 for (const route of SHELL_ROUTES) await writePage(route, shell);
 await writeFile('dist/404.html', shell);
 

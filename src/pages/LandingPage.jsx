@@ -13,7 +13,8 @@ const LandingPage = () => {
     return <NotFound />;
   }
 
-  let normalizedVariant = 'A';
+  // At /landing/<topic> the server picks a version and remembers it in a cookie.
+  let normalizedVariant = document.cookie.match(`(?:^|; )ab_${problemSlug}=([ABC])`)?.[1] ?? 'A';
   if (variant) {
     // Strip "variant-" prefix and ".html" suffix, then convert to uppercase
     normalizedVariant = variant.toLowerCase().replace('variant-', '').replace('.html', '').toUpperCase();

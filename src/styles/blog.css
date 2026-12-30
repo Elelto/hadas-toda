@@ -569,14 +569,12 @@
 }
 
 .related-posts-title {
+  width: fit-content;
+  margin: 0 auto 30px;
   text-align: center;
-  margin-bottom: 30px;
   color: var(--primary-dark);
   font-size: 1.5rem;
   position: relative;
-  display: inline-block;
-  left: 50%;
-  transform: translateX(-50%);
 }
 
 .related-posts-title:after {
@@ -711,4 +709,30 @@
   .related-post-card:hover .related-post-image img {
     transform: none;
   }
+}
+
+.blog-post-cta {
+  max-width: 800px;
+  margin: 0 auto 40px;
+  padding: 30px;
+  border-radius: 16px;
+  background-color: #f7f2f6;
+  text-align: center;
+}
+
+.blog-post-cta h2 {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  color: var(--primary-dark);
+}
+
+.blog-post-cta p {
+  margin: 0 0 20px;
+  line-height: 1.8;
+}
+
+.blog-post-cta p a,
+.author-info a {
+  color: var(--primary-dark);
+  text-decoration: underline;
 }

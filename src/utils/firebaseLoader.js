@@ -1,6 +1,11 @@
-import { db } from '../services/firebase';
-import { doc, getDoc, collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { loadLocalYamlContent } from './localYamlLoader';
+
+// The page is already on screen when this runs, so visitors get the small read-only
+// Firestore client, and only after the page itself has loaded.
+async function firestore() {
+  const [{ app }, lite] = await Promise.all([import('../services/firebase'), import('firebase/firestore/lite')]);
+  return { ...lite, db: lite.getFirestore(app) };
+}
 
 // Set by scripts/prerender.mjs: static pages use the content prepared for this build.
 const builtContentOnly = () => window.__PRERENDER_INJECTED?.builtContent === true;
@@ -14,6 +19,7 @@ export const loadFirebaseContent = async (collectionName, docId) => {
   if (builtContentOnly()) return loadLocalYamlContent(`/content/${collectionName}/${docId}.yml`);
   try {
     console.log(`🔍 Loading Firebase content from: ${collectionName}/${docId}`);
+    const { db, doc, getDoc } = await firestore();
     const docRef = doc(db, collectionName, docId);
     const docSnap = await getDoc(docRef);
     
@@ -43,6 +49,7 @@ export const loadFirebaseCollection = async (collectionName, orderByField = null
   if (builtContentOnly()) return [];
   try {
     console.log(`🔍 Loading Firebase collection: ${collectionName}`);
+    const { db, collection, getDocs, query, orderBy } = await firestore();
     const colRef = collection(db, collectionName);
     let q = colRef;
     
