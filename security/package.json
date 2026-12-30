@@ -1,0 +1,13 @@
+{
+  "name": "hadas-offline-permission-tests",
+  "private": true,
+  "scripts": {
+    "test:publisher": "firebase emulators:exec --config firebase.demo.json --project demo-hadas-toda --only auth,firestore \"node ../tests/blog-emulators.mjs\"",
+    "test": "firebase emulators:exec --config firebase.demo.json --project demo-hadas-toda --only firestore,storage \"node --test permissions.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.1",
+    "firebase-tools": "14.27.0"
+  }
+}

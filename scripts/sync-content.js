@@ -10,6 +10,8 @@ function copyDir(src, dest) {
   const entries = fs.readdirSync(src, { withFileTypes: true });
   
   for (let entry of entries) {
+    // Legacy blog Markdown is only input to offline checks and the import review.
+    if (entry.isDirectory() && entry.name === 'blog') continue;
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     

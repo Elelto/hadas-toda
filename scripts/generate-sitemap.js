@@ -1,38 +1,9 @@
 const fs = require('fs');
 const path = require('path');
-const matter = require('gray-matter');
 
 const DOMAIN = 'https://hadas-toda.co.il';
 
 console.log('🗺️  Generating sitemap...');
-
-// Get all blog posts
-function getBlogPosts() {
-    const blogDir = path.join(__dirname, '../src/content/blog');
-    if (!fs.existsSync(blogDir)) return [];
-
-    const files = fs.readdirSync(blogDir);
-    const posts = files
-        .filter(file => file.endsWith('.md'))
-        .map(file => {
-            const filePath = path.join(blogDir, file);
-            const fileContent = fs.readFileSync(filePath, 'utf8');
-            const { data } = matter(fileContent);
-
-            // Extract slug from filename: YYYY-MM-DD-slug.md
-            const slugMatch = file.match(/^\d{4}-\d{2}-\d{2}-(.+)\.md$/);
-            const slug = slugMatch ? slugMatch[1] : file.replace('.md', '');
-
-            return {
-                slug,
-                date: data.date,
-                lastmod: data.lastmod || data.date // Use lastmod if available, otherwise date
-            };
-        })
-        .sort((a, b) => new Date(b.date) - new Date(a.date)); // Sort by newest
-
-    return posts;
-}
 
 // Define static pages with their priorities and changefreq
 const staticPages = [
@@ -47,7 +18,7 @@ const staticPages = [
 ];
 
 function generateSitemap() {
-    const posts = getBlogPosts();
+    const { posts } = require('../.blog-build/snapshot.json');
     const today = new Date().toISOString().split('T')[0];
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -70,8 +41,8 @@ function generateSitemap() {
         // Format date to ISO format YYYY-MM-DD
         let lastmod = today;
         try {
-            if (post.lastmod) {
-                lastmod = new Date(post.lastmod).toISOString().split('T')[0];
+            if (post.date) {
+                lastmod = new Date(post.date).toISOString().split('T')[0];
             }
         } catch (e) {
             console.warn(`Invalid date for post ${post.slug}`);

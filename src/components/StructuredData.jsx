@@ -1,5 +1,6 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
+
+import onlineConsultation from '../data/onlineConsultation.json';
 
 const StructuredData = ({ type = 'organization', pageData = {} }) => {
   const baseUrl = 'https://hadas-toda.co.il';
@@ -163,7 +164,7 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
     "@id": `${baseUrl}/blog/${pageData.slug}#article`,
     "headline": pageData.title,
     "description": pageData.description,
-    "image": pageData.image ? `${baseUrl}${pageData.image}` : `${baseUrl}/images/logo.png`,
+    "image": pageData.image ? new URL(pageData.image, baseUrl).href : `${baseUrl}/images/logo.png`,
     "author": {
       "@id": `${baseUrl}/#person`
     },
@@ -189,7 +190,7 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
     "@id": `${baseUrl}/online-therapy#online-service`,
     "name": "הדס תודה - קלינאית תקשורת אונליין",
     "alternateName": "Hadas Toda Online Speech Therapy",
-    "description": "טיפולי קלינאות תקשורת אונליין עם הדס תודה M.A. טיפול מקצועי בגמגום, צרידות, בעיות קול והיגוי מהבית דרך זום",
+    "description": onlineConsultation.description,
     "url": `${baseUrl}/online-therapy`,
     "telephone": "+972-50-679-6209",
     "priceRange": "$$",
@@ -200,10 +201,6 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
       "availableLanguage": "he",
       "serviceUrl": `${baseUrl}/online-therapy`,
       "serviceSmsNumber": "+972-50-679-6209"
-    },
-    "areaServed": {
-      "@type": "Country",
-      "name": "IL"
     },
     "medicalSpecialty": "Speech-Language Pathology",
     "serviceType": [
@@ -277,13 +274,13 @@ const StructuredData = ({ type = 'organization', pageData = {} }) => {
       structuredData = [organizationData];
   }
 
-  return (
-    <Helmet>
-      {structuredData.map((data, index) => (
-        <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
-      ))}
-    </Helmet>
-  );
+  return structuredData.map((data, index) => <Schema key={index} value={data} />);
 };
+
+// Keep page-specific scripts in the React subtree so navigation unmounts them.
+export function Schema({ value }) {
+  const json = JSON.stringify(value).replaceAll('<', '\\u003c');
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+}
 
 export default StructuredData;
