@@ -1,3 +1,5 @@
+import { privateCover } from './cover';
+import { blogCategories } from '../../data/blogCategories';
 import React, { useEffect, useState } from 'react';
 import './blog-manager.css';
 
@@ -5,6 +7,7 @@ const messages = {
   conflict: 'הכתובת תפוסה או שהמאמר השתנה מאז הפתיחה. העתיקי את השינויים ופתחי מחדש את הרשימה.',
   unauthorized: 'יש להתחבר שוב כדי לנהל את הבלוג.',
   forbidden: 'לחשבון הזה אין הרשאת ניהול בלוג.',
+  'invalid-cover': 'התמונה לא תקינה. בחרי תמונה אחרת.',
   'invalid-slug': 'הכתובת צריכה לכלול אותיות קטנות באנגלית, מספרים ומקפים בין מילים.',
   'invalid-article': 'בדקי את הכותרת, התאריך, התמונה, הקטגוריות ואורך התוכן.',
   'empty-article': 'הוסיפי תוכן למאמר לפני הפרסום.'
@@ -37,13 +40,47 @@ function emptyPost() {
   };
 }
 
-export default function BlogManager({ user, uploading, upload }) {
+export default function BlogManager({ user, leaveGuard }) {
   const [data, setData] = useState(null);
   const [live, setLive] = useState(null);
   const [editor, setEditor] = useState(null);
   const [preview, setPreview] = useState(null);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const dirty = !!editor?.dirty;
+  const canLeave = () => !busy && (!dirty || window.confirm('יש שינויים שלא נשמרו. לצאת ולוותר עליהם?'));
+
+  useEffect(() => {
+    if (!leaveGuard) return;
+    leaveGuard.current = canLeave;
+    return () => { leaveGuard.current = null; };
+  }, [leaveGuard, dirty, busy]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  async function selectCover(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    setNotice('');
+    try {
+      update({ image: await privateCover(file) });
+    } catch (error) {
+      setNotice(error.name === 'Error' ? error.message : 'לא ניתן לקרוא את התמונה.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function run(command, done) {
     setBusy(true);
@@ -80,6 +117,7 @@ export default function BlogManager({ user, uploading, upload }) {
   }, [data]);
 
   function open(entry, version) {
+    if (!canLeave()) return;
     setPreview(null);
     if (!entry) {
       setEditor({ post: emptyPost(), tags: '', entry: null });
@@ -92,7 +130,7 @@ export default function BlogManager({ user, uploading, upload }) {
 
   function update(fields) {
     setPreview(null);
-    setEditor(current => ({ ...current, post: { ...current.post, ...fields } }));
+    setEditor(current => ({ ...current, dirty: true, post: { ...current.post, ...fields } }));
   }
 
   function finish({ queued }) {
@@ -120,7 +158,7 @@ export default function BlogManager({ user, uploading, upload }) {
     <div className="panel-card blog-manager" dir="rtl">
       <h2>ניהול הבלוג</h2>
       <p role="status">{busy ? 'ממתינה לשרת…' : notice}</p>
-      <fieldset disabled={busy || uploading}>
+      <fieldset disabled={busy}>
         {!post && <>
           <div className="blog-actions">
             <button className="btn-add" onClick={() => run({ action: 'list' })}>רענון הרשימה</button>
@@ -176,11 +214,11 @@ export default function BlogManager({ user, uploading, upload }) {
           <label>תקציר
             <textarea className="admin-textarea" maxLength={1500} value={post.excerpt} onChange={e => update({ excerpt: e.target.value })} />
           </label>
-          <label>קטגוריות מופרדות בפסיקים (voice, speech, language, children, adults)
-            <input className="login-input" value={editor.tags} onChange={e => { setPreview(null); setEditor({ ...editor, tags: e.target.value }); }} />
+          <label>קטגוריות מופרדות בפסיקים <bdi>({blogCategories.map(item => item.id).join(', ')})</bdi>
+            <input className="login-input" value={editor.tags} onChange={e => { setPreview(null); setEditor({ ...editor, dirty: true, tags: e.target.value }); }} />
           </label>
           <label>תמונת נושא
-            <input type="file" accept="image/*" onChange={e => upload(e, image => update({ image }))} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={selectCover} />
           </label>
           {post.image && <div><img src={post.image} alt="תמונת נושא" />
             <button type="button" className="btn-cancel" onClick={() => update({ image: '' })}>הסרת התמונה</button>
@@ -192,7 +230,7 @@ export default function BlogManager({ user, uploading, upload }) {
             <button type="submit" className="btn-cancel">שמירת טיוטה</button>
             <button type="button" className="btn-cancel" onClick={() => submit('preview')}>תצוגה מקדימה</button>
             <button type="button" className="btn-save" onClick={() => submit('publish')}>פרסום באתר</button>
-            <button type="button" className="btn-cancel" onClick={() => { setEditor(null); setPreview(null); }}>חזרה לרשימה</button>
+            <button type="button" className="btn-cancel" onClick={() => { if (canLeave()) { setEditor(null); setPreview(null); } }}>חזרה לרשימה</button>
           </div>
           {preview && <article aria-label="תצוגה מקדימה">
             <h3>{preview.title}</h3><p>{preview.excerpt}</p>

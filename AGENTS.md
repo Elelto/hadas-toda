@@ -26,3 +26,9 @@ On the maintained Windows checkout, start-local.cmd starts the isolated site at 
 - Firestore is authoritative. During an outage retain the last successful deployment. Missing or partial data must stop the build. A valid catalog with zero public articles is allowed.
 - The ten reviewed documents and seven retired addresses in server/blog/initial-selection.json describe the one-time cutover. Do not use the initial list as a permanent limit on new articles. Do not run the write mode of the initializer without separate approval.
 - Follow docs/blog-publishing.md for local tests. Check deleted page URLs and raw files for HTTP 404 and confirm active pages still serve their own content. Keep production credentials, live records and generated build artifacts out of commits.
+
+## Publishing review handoff
+
+- Start with [the authorized operator checklist](docs/firebase-handoff-he.md) and [local checks](docs/blog-publishing.md). Production login, billing, role assignment, data migration and deployment are separate from code review.
+- The candidate rules are in [draft #13](https://github.com/Elelto/hadas-toda/pull/13). Never use them as an unreviewed replacement for active rules. No safety check should require a write against production.
+- Keep the editor service separate from Netlify. Never add a Firebase service key, editor list, initializer credentials or build hook to the site build. A release must fail without an authenticated, complete snapshot. The public site and server are not enabled by this branch.

@@ -1,3 +1,4 @@
+import { Schema } from './StructuredData';
 import React, { useLayoutEffect } from 'react';
 import { releaseInitialContent } from './InitialContent';
 import { Helmet } from 'react-helmet-async';
@@ -62,11 +63,8 @@ const SEOHead = ({
         <meta name="business:contact_data:region" content="מחוז המרכז" />
         <meta name="business:contact_data:country_name" content="ישראל" />
 
-        {/* Structured Data */}
-        {structuredData && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-        )}
       </Helmet>
+      {structuredData && <Schema value={structuredData} />}
 
       {/* Google Analytics */}
       <GoogleAnalytics />

@@ -22,6 +22,9 @@ if (require.main === module) {
         BLOG_SOURCE: 'firestore', BLOG_TEST_CASE: scenario, BLOG_READER_CREDENTIALS: ''
       }
     });
+    if (process.env.CHECK_NETLIFY_HTTP === '1') {
+      execFileSync(process.execPath, ['tests/blog-http.cjs', '--fixture'], { stdio: 'inherit' });
+    }
     const deleted = scenario === 'deleted';
     const files = fs.readdirSync('dist', { recursive: true }).filter(f => /\.(js|html|xml|json)$/.test(f));
     for (const file of files) {

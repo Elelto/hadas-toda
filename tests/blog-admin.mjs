@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { buildSync } from 'esbuild';
 import puppeteer from 'puppeteer';
 import fixture from './blog-fixture.cjs';
-import { handle } from '../netlify/functions/blog.mjs';
+import { handle } from '../server/blog/handler.mjs';
 import store from '../server/blog/store.cjs';
 
 // Mount the actual editor, without loading the site's Firebase client or production accounts.
@@ -30,7 +30,14 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('dialog', dialog => dialog.accept());
+  let dismissed = 0;
+  page.on('dialog', dialog => {
+    if (dialog.message().includes('שינויים שלא נשמרו')) {
+      dismissed++;
+      return dialog.dismiss();
+    }
+    return dialog.accept();
+  });
   await page.setRequestInterception(true);
   page.on('request', async request => {
     const url = new URL(request.url());
@@ -60,6 +67,19 @@ try {
   await page.type('input[maxlength="250"]', 'מאמר בדיקה');
   await page.type('input[dir="ltr"]', 'local-check');
   await page.type('textarea[rows="14"]', '**תוכן לבדיקה**');
+  await click('חזרה לרשימה');
+  assert.equal(dismissed, 1);
+  assert.equal(await page.$eval('textarea[rows="14"]', e => e.value), '**תוכן לבדיקה**');
+  await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+    const data = new DataTransfer();
+    data.items.add(new File([blob], 'test.png', { type: 'image/png' }));
+    const field = document.querySelector('input[type=file]');
+    field.files = data.files;
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.waitForSelector('img[src^="data:image/jpeg"]', { timeout: 5000 });
   await click('תצוגה מקדימה');
   await page.waitForSelector('article strong', { timeout: 5000 });
   await click('שמירת טיוטה');

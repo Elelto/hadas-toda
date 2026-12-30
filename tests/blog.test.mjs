@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { handle } from '../netlify/functions/blog.mjs';
+import { handle } from '../server/blog/handler.mjs';
 import store from '../server/blog/store.cjs';
 import source from '../scripts/blog-source.cjs';
 import migration from '../scripts/initialize-blog.cjs';
@@ -11,7 +11,7 @@ const { memoryStore, post, empty } = fixture;
 const { readSnapshot, readCatalog, readVersion, save } = store;
 const { slug } = post;
 const publish = { action: 'publish', slug, expected: 0, post };
-const production = { NETLIFY: 'true', BLOG_SOURCE: 'local' };
+const production = { BLOG_SOURCE: 'firestore' };
 const open = db => () => ({ db });
 
 test('Firestore outage, missing credentials and uninitialized catalog fail closed even with local files', async () => {
@@ -163,5 +163,67 @@ test('only the ten reviewed Firestore documents can initialize the blog, once', 
 test('browser migration and public routes cannot reload the legacy collection', () => {
   for (const path of ['utils/migrateData.js', 'pages/Home.jsx', 'pages/Blog.jsx', 'pages/BlogPost.jsx']) {
     assert.doesNotMatch(readFileSync('src/' + path, 'utf8'), /loadFirebaseCollection|doc\(db, 'blog'|content\/blog/);
+  }
+});
+
+import { forward } from '../netlify/functions/blog.mjs';
+import { serve, publisher } from '../server/blog/service.mjs';
+const cloud = {
+  NETLIFY: 'true', BLOG_SERVICE_ORIGIN: 'https://demo.run.app',
+  BLOG_SNAPSHOT_TOKEN: 'x'.repeat(32), BLOG_EDITOR_UIDS: 'editor'
+};
+const buildEnv = { ...cloud, BLOG_EDITOR_UIDS: undefined };
+
+test('build identity can only read selected versions, including a deliberately empty catalog', async () => {
+  const db = memoryStore();
+  const send = (url, opts) => serve(new Request(url, opts), cloud, () => ({ db }));
+  const build = (env = buildEnv) => source.buildSnapshot(env, undefined, send);
+  assert.equal((await build()).posts.length, 0);
+  await save(db, publish);
+  await save(db, { ...publish, expected: 1, action: 'draft', post: { ...post, title: 'PRIVATE' } });
+  const snap = await build();
+  assert.equal(snap.posts[0].title, post.title);
+  assert.doesNotMatch(JSON.stringify(snap), /PRIVATE|entries/);
+  await assert.rejects(build({ ...buildEnv, BLOG_BUILD_HOOK: 'forbidden' }), /Remove server/);
+  await assert.rejects(build({ ...buildEnv, BLOG_SNAPSHOT_TOKEN: 'z'.repeat(32) }), /unavailable/);
+  await assert.rejects(build({ ...buildEnv, BLOG_SERVICE_ORIGIN: 'http://example.invalid' }), /Invalid service/);
+  await assert.rejects(source.buildSnapshot(buildEnv, undefined, async () =>
+    Response.json({ revision: 2, count: 1, posts: [] })), /Incomplete/);
+  await save(db, { action: 'delete', expected: 2, slug });
+  await assert.rejects(source.verifyRevision(snap, buildEnv, undefined, send), /changed/);
+  assert.deepEqual((await build()).posts, []);
+});
+
+test('proxy forwards only editor requests, checks role on server and does not follow redirects', async () => {
+  const db = memoryStore();
+  const connect = () => ({ db, verify: async token => ({ uid: token }) });
+  const send = (url, opts) => {
+    assert.equal(url, cloud.BLOG_SERVICE_ORIGIN + '/editor');
+    assert.equal(opts.redirect, 'error');
+    return serve(new Request(url, opts), cloud, connect);
+  };
+  const call = token => forward(new Request('http://localhost/?path=/snapshot', {
+    method: 'POST', headers: { authorization: 'Bearer ' + token }, body: JSON.stringify({ action: 'list' })
+  }), k => cloud[k], send);
+  assert.equal((await call(cloud.BLOG_SNAPSHOT_TOKEN)).status, 403);
+  assert.equal((await call('visitor')).status, 403);
+  assert.equal((await call('editor')).status, 200);
+});
+
+test('real loopback server adapter separates GET snapshot from POST editor', async () => {
+  const db = memoryStore();
+  const server = publisher(cloud, () => ({ db, verify: async () => ({ uid: 'editor' }) }));
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  try {
+    assert.equal((await fetch(origin + '/snapshot')).status, 401);
+    const resp = await fetch(origin + '/snapshot', { headers: { authorization: 'Bearer ' + cloud.BLOG_SNAPSHOT_TOKEN } });
+    assert.deepEqual(await resp.json(), { revision: 1, count: 0, posts: [] });
+    const editor = await fetch(origin + '/editor', {
+      method: 'POST', headers: { authorization: 'Bearer demo' }, body: JSON.stringify({ action: 'list' })
+    });
+    assert.deepEqual((await editor.json()).data, empty);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
   }
 });

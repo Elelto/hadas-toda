@@ -1,3 +1,4 @@
+import { blogCategories, categoryLabel } from '../data/blogCategories';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import blogPosts from '../data/blogPosts';
@@ -20,14 +21,7 @@ export default function Blog() {
   }, [filteredPosts]);
 
   // קטגוריות לסינון
-  const categories = [
-    { id: 'all', label: 'הכל' },
-    { id: 'voice', label: 'קול' },
-    { id: 'speech', label: 'דיבור' },
-    { id: 'language', label: 'שפה' },
-    { id: 'children', label: 'ילדים' },
-    { id: 'adults', label: 'מבוגרים' }
-  ];
+  const categories = [{ id: 'all', label: 'הכל' }, ...blogCategories];
 
   // סינון המאמרים לפי הקטגוריה הנבחרת
   useEffect(() => {
@@ -112,7 +106,7 @@ export default function Blog() {
                     <OptimizedImage src={post.image} alt={post.title} />
                     {post.categories.map(cat => (
                       <span key={cat} className={`blog-category ${cat}`}>
-                        {categories.find(c => c.id === cat)?.label}
+                        {categoryLabel(cat)}
                       </span>
                     ))}
                   </div>

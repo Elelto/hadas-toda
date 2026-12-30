@@ -1,3 +1,4 @@
+import { categoryLabel } from '../data/blogCategories';
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import '../styles/blog.css';
@@ -55,11 +56,7 @@ export default function BlogPost() {
               <div className="blog-post-categories">
                 {post.categories.map(category => (
                   <span key={category} className={`blog-category ${category}`}>
-                    {category === 'voice' && 'קול'}
-                    {category === 'speech' && 'דיבור'}
-                    {category === 'language' && 'שפה'}
-                    {category === 'children' && 'ילדים'}
-                    {category === 'adults' && 'מבוגרים'}
+                    {categoryLabel(category)}
                   </span>
                 ))}
               </div>

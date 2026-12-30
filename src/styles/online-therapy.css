@@ -120,7 +120,7 @@
     line-height: 1.6;
 }
 
-/* Process Timeline - 5 steps */
+/* Process timeline */
 .process-timeline {
     display: flex;
     justify-content: space-between;
@@ -543,6 +543,7 @@
 .online-therapy-page .bb-hero-text .bb-subtitle,
 .online-therapy-page .bb-hero-text .bb-description {
     text-align: center;
+    text-wrap: balance;
 }
 
 /* Button Refinements */

@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const onlineConsultation = require('../src/data/onlineConsultation.json');
 
 const DIST = path.join(__dirname, '../dist');
 const BASE_URL = 'https://hadas-toda.co.il';
@@ -24,74 +25,12 @@ const PAGE_META = {
   },
   '/online-therapy': {
     title: 'קלינאית תקשורת אונליין | הדס תודה M.A - טיפול מרחוק בגמגום, קול והיגוי',
-    description: 'הדס תודה - קלינאית תקשורת אונליין M.A. טיפול מקצועי בגמגום, צרידות, בעיות קול והיגוי דרך זום - מהנוחות של הבית שלך. קלינאית תקשורת אונליין לילדים ומבוגרים בכל רחבי ישראל. התקשרו: 050-679-6209',
+    description: onlineConsultation.description,
     keywords: 'קלינאית תקשורת אונליין, הדס תודה אונליין, טיפול גמגום אונליין, קלינאית תקשורת זום, טיפול קול מרחוק, טיפול בצרידות אונליין, טיפול שפה מרחוק, קלינאית תקשורת ישראל, קלינאית תקשורת מרחוק',
     canonical: BASE_URL + '/online-therapy',
     ogTitle: 'קלינאית תקשורת אונליין | הדס תודה M.A',
-    ogDescription: 'הדס תודה - קלינאית תקשורת אונליין M.A. טיפול בגמגום, צרידות וקול דרך זום - מהבית שלך, בכל רחבי ישראל',
-    schema: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "MedicalBusiness",
-      "@id": BASE_URL + "/online-therapy#online-service",
-      "name": "הדס תודה - קלינאית תקשורת אונליין",
-      "description": "טיפולי קלינאות תקשורת אונליין עם הדס תודה M.A. טיפול בגמגום, צרידות, קול והיגוי דרך זום",
-      "url": BASE_URL + "/online-therapy",
-      "telephone": "+972-50-679-6209",
-      "availableChannel": {
-        "@type": "ServiceChannel",
-        "serviceType": "Online",
-        "availableLanguage": "he",
-        "serviceUrl": BASE_URL + "/online-therapy"
-      },
-      "areaServed": { "@type": "Country", "name": "ישראל" },
-      "medicalSpecialty": "Speech-Language Pathology"
-    }),
-    faqSchema: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "האם טיפול אונליין יעיל כמו טיפול פרונטלי?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "כן! מחקרים רבים מראים שטיפולי קלינאות תקשורת אונליין יעילים באותה מידה כמו טיפולים פרונטליים. היתרון הוא שניתן לתרגל בסביבה הטבעית של המטופל."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "מה צריך כדי להתחיל טיפול אונליין?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "כל מה שצריך זה מחשב או טאבלט עם מצלמה ומיקרופון, חיבור אינטרנט יציב, ומקום שקט בבית. אני אדריך אתכם בכל השלבים הטכניים."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "לאילו גילאים מתאים טיפול קלינאות תקשורת אונליין?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "טיפול אונליין מתאים לילדים מגיל 4-5 ומעלה (בליווי הורה), לנוער ולמבוגרים. לילדים צעירים יותר אני מציעה הדרכת הורים אונליין."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "כמה זמן נמשך כל מפגש קלינאות תקשורת אונליין?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "מפגש טיפולי נמשך כ-45 דקות, בדומה למפגש בקליניקה. המפגש כולל עבודה ישירה ולעיתים גם הדרכת הורים."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "האם יש החזרים מקופות החולים לטיפול אונליין?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "אני עובדת כקלינאית תקשורת פרטית. מומלץ לבדוק מול הביטוח המשלים שלכם לגבי זכאות להחזרים עבור טיפולים פרטיים."
-          }
-        }
-      ]
-    })
+    ogDescription: onlineConsultation.description,
+    // React renders the service and its visible FAQ once per page.
   },
   '/bnei-brak': {
     title: 'קלינאית תקשורת בני ברק | הדס תודה M.A - מומחית לקול, גמגום והיגוי',
@@ -253,21 +192,6 @@ function injectMetaToFile(filePath, meta) {
       /<meta name="twitter:image" content="[^"]*">/,
       () => `<meta name="twitter:image" content="${escapeHtml(meta.ogImage)}">`
     );
-  }
-
-  // הוספת schema ייעודי (אם קיים)
-  if (meta.schema) {
-    // מחיקת ה-MedicalBusiness הקיים והחלפתו בחדש
-    const schemaRegex = /<script type="application\/ld\+json">\s*\{\s*"@context":\s*"https:\/\/schema\.org",\s*"@type":\s*"MedicalBusiness"[\s\S]*?<\/script>/;
-    if (schemaRegex.test(html)) {
-      html = html.replace(schemaRegex, `<script type="application/ld+json">\n${meta.schema}\n  </script>`);
-    } else {
-      html = html.replace('</head>', `\n  <script type="application/ld+json">\n${meta.schema}\n  </script>\n</head>`);
-    }
-  }
-
-  if (meta.faqSchema) {
-    html = html.replace('</head>', `\n  <script type="application/ld+json">\n${meta.faqSchema}\n  </script>\n</head>`);
   }
 
   fs.writeFileSync(filePath, html, 'utf8');

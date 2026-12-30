@@ -39,6 +39,8 @@ function inspectMain() {
   const text = Array.from(main?.querySelectorAll('p') || []).filter(visible).map(p => p.innerText.trim()).join(' ');
   return {
     metadata,
+    faq: Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+      .filter(el => JSON.parse(el.textContent)['@type'] === 'FAQPage').length,
     heading: visible(heading) ? heading.innerText.trim() : '',
     bodyLength: text.length,
     blocked: !!main?.querySelector('.skeleton-page-wrapper') || visible(document.querySelector('.site-notice-overlay')),
@@ -86,6 +88,8 @@ async function run() {
         assert.equal(response.status(), 200, route);
         const result = await page.evaluate(inspectMain);
         checkMetadata(result.metadata, route);
+        if (route === '/online-therapy/') assert.equal(result.faq, 1, 'Expected a single FAQ');
+        if (route === '/about/') assert.equal(result.faq, 0);
         assert.ok(result.heading && result.bodyLength >= 50 && !result.blocked, width + ' ' + route + ' ' + JSON.stringify(result));
         console.log('PASS', width, route, result.heading, result.bodyLength);
       }
@@ -136,7 +140,17 @@ async function run() {
         assert.deepEqual(state, ['rtl', false], width + ' ' + route);
         assert.ok(result.heading && /[א-ת]/.test(result.heading) && result.bodyLength >= 50, route + JSON.stringify(result));
         checkMetadata(result.metadata, route);
+        if (route === '/online-therapy/') assert.equal(result.faq, 1, 'Expected a single FAQ');
+        if (route === '/about/') assert.equal(result.faq, 0);
         assert.deepEqual(errors, []);
+        if (route === '/online-therapy/') {
+          await live.evaluate(() => document.querySelector('header a[href="/about"]').click());
+          await live.waitForFunction(() => document.querySelector('link[rel="canonical"]')?.href.endsWith('/about/'));
+          assert.equal((await live.evaluate(inspectMain)).faq, 0, 'FAQ leaked into About');
+          await live.goBack();
+          await live.waitForFunction(() => document.querySelector('link[rel="canonical"]')?.href.endsWith('/online-therapy/'));
+          assert.equal((await live.evaluate(inspectMain)).faq, 1, 'FAQ missing after back navigation');
+        }
         console.log('LIVE', width, route);
       }
     }

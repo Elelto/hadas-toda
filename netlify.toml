@@ -1,11 +1,7 @@
 # הגדרות Netlify
 [build]
   publish = "dist"
-  command = "BLOG_SOURCE=firestore npm run build"
-
-[functions.blog]
-  node_bundler = "esbuild"
-  external_node_modules = ["firebase-admin", "@google-cloud/firestore"]
+  command = "BLOG_SOURCE=publisher npm run build"
 
 # הפעלת Netlify Identity
 [context.production]

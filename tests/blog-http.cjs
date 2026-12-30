@@ -43,7 +43,14 @@ async function run() {
       }
     }
     await check('/blog/', 200, 'הבלוג המקצועי');
-    for (const slug of Object.keys(active)) await check('/blog/' + slug + '/', 200, 'blog-post-content');
+    const { posts } = require('../.blog-build/snapshot.json');
+    const expected = process.argv.includes('--fixture') ? posts.map(p => p.slug) : Object.keys(active);
+    for (const slug of expected) {
+      for (const end of ['', '/']) await check('/blog/' + slug + end, 200, 'blog-post-content');
+    }
+    for (const slug of ['missing-article', 'test-post'].filter(s => !expected.includes(s))) {
+      for (const end of ['', '/', '/index.html']) await check('/blog/' + slug + end, 404);
+    }
   } finally {
     server.close();
     await dev.stop();

@@ -1,40 +1,10 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
-import fs from 'fs';
-import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
-import vitePrerender from 'vite-plugin-prerender';
-
-// Helper to get all blog routes for prerendering
-function getBlogRoutes() {
-  const snapshot = JSON.parse(fs.readFileSync(resolve(__dirname, '.blog-build/snapshot.json'), 'utf8'));
-  return snapshot.posts.map(post => '/blog/' + post.slug);
-}
-
-function getLandingRoutes() {
-  const problems = ['gimgum', 'kol', 'higuy', 'peh'];
-  const variants = ['a', 'b', 'c'];
-  const routes = [];
-  problems.forEach(p => {
-    variants.forEach(v => {
-      routes.push(`/landing/${p}/variant-${v}`);
-    });
-  });
-  return routes;
-}
-
 export default defineConfig({
   plugins: [
     react(),
-    nodePolyfills({
-      include: ['buffer', 'process', 'util'],
-      globals: {
-        Buffer: true,
-        global: true,
-        process: true,
-      },
-    }),
     ViteImageOptimizer({
       png: {
         quality: 80,
@@ -48,29 +18,6 @@ export default defineConfig({
       webp: {
         quality: 80,
       },
-    }),
-    // Prerendering — מייצר HTML סטטי לכל נתיב כדי שגוגלבוט יראה תוכן מלא
-    vitePrerender({
-      staticDir: resolve(__dirname, 'dist'),
-      renderer: new vitePrerender.PuppeteerRenderer({
-        inject: { useRepositoryContent: true },
-        skipThirdPartyRequests: true,
-        renderAfterElementExists: 'main h1:not(.skeleton-bg)',
-        navigationOptions: { waitUntil: 'domcontentloaded' },
-        maxConcurrentRoutes: 4,
-      }),
-      routes: [
-        '/',
-        '/online-therapy',
-        '/bnei-brak',
-        '/services',
-        '/about',
-        '/contact',
-        '/blog',
-        '/testimonials',
-        ...getBlogRoutes(),
-        ...getLandingRoutes()
-      ],
     }),
   ],
   base: "/",

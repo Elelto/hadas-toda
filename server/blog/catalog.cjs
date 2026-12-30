@@ -26,8 +26,16 @@ function article(input, slug, draft = false) {
   check(typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) &&
     Number.isFinite(Date.parse(date)) && new Date(date).toISOString().startsWith(date));
   check(Array.isArray(categories) && categories.length <= 25 && categories.every(v => plain(v, 60) && v.trim()));
-  check(plain(image, 3000) && (!image || /^(?:\/(?!\/)|https:\/\/)[^\s\\"]+$/i.test(image)));
-  if (image) check(URL.canParse(image, 'https://hadas-toda.co.il'), 'invalid-article');
+  if (typeof image === 'string' && image.startsWith('data:')) {
+    // Keep even the largest allowed article and its cover below the document limit.
+    check(image.length <= 350000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image));
+    const bytes = Buffer.from(image.split(',')[1], 'base64');
+    check(bytes.length > 4 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 &&
+      bytes.at(-2) === 255 && bytes.at(-1) === 217, 'invalid-cover');
+  } else {
+    check(plain(image, 3000) && (!image || /^(?:\/(?!\/)|https:\/\/)[^\s\\"]+$/i.test(image)));
+    if (image) check(URL.canParse(image, 'https://hadas-toda.co.il'), 'invalid-article');
+  }
   check(typeof content === 'string' && Buffer.byteLength(content) <= 450000);
   const html = sanitize(/<[a-z][^>]*>/i.test(content) ? content : markdown.render(content), {
     allowedTags: [...sanitize.defaults.allowedTags, 'img', 'picture', 'source'],

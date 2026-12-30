@@ -1,3 +1,4 @@
+import { categoryLabel } from '../data/blogCategories';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useHistoryUIState } from '../hooks/useHistoryUIState';
@@ -612,8 +613,7 @@ export default function Home() {
                       <div className={`blog-image-placeholder cat-${post.categories[0] || 'default'}`}></div>
                     )}
                     <span className="blog-card-category">
-                      {post.categories[0] === 'voice' ? 'קול' :
-                        post.categories[0] === 'children' ? 'ילדים' : 'כללי'}
+                      {categoryLabel(post.categories[0]) || 'כללי'}
                     </span>
                   </div>
                   <div className="blog-card-content">

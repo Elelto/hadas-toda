@@ -16,6 +16,15 @@ async function verify() {
   const sitemap = [...xml.matchAll(/<loc>https:\/\/hadas-toda\.co\.il\/blog\/([^/]+)\/<\/loc>/g)];
   assert.deepEqual(pages, expected, 'Stale or missing blog route');
   assert.deepEqual(sitemap.map(match => match[1]).sort(), expected, 'Stale or missing sitemap link');
+  const coverDir = path.join(dist, 'blog-covers');
+  fs.rmSync(coverDir, { recursive: true, force: true });
+  fs.cpSync(path.join(__dirname, '../.blog-build/covers'), coverDir, { recursive: true });
+
+  // Explicit existing routes must precede the forced 404. Never enumerate drafts.
+  const rules = ['/blog', ...expected.map(slug => '/blog/' + slug)]
+    .flatMap(route => [route + ' ' + route + '/index.html 200!', route + '/index.html ' + route + '/ 301!']);
+  rules.push('/blog/* /blog-missing.html 404!');
+  fs.writeFileSync(path.join(dist, '_redirects'), rules.join('\n') + '\n', { flag: 'wx' });
   await verifyRevision(snapshot, process.env);
   const { source, revision } = snapshot;
   fs.writeFileSync(path.join(dist, 'blog-release.json'), JSON.stringify({ source, revision }));
