@@ -17,7 +17,6 @@ const Auth = ({ onLoginSuccess }) => {
 
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      console.log('Logged in successfully:', userCredential.user);
       if (onLoginSuccess) {
         onLoginSuccess(userCredential.user);
       }

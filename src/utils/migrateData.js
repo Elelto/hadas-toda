@@ -1,33 +1,6 @@
 import { db } from '../services/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { loadYamlContent } from './yamlLoader';
-import blogPosts from '../data/blogPosts';
-
-const parseHebrewDate = (hebrewDateStr) => {
-  const months = {
-    'ינואר': 0, 'פברואר': 1, 'מרץ': 2, 'אפריל': 3, 'מאי': 4, 'יוני': 5,
-    'יולי': 6, 'אוגוסט': 7, 'ספטמבר': 8, 'אוקטובר': 9, 'נובמבר': 10, 'דצמבר': 11
-  };
-  
-  try {
-    const parts = hebrewDateStr.split(' '); // ["20", "במרץ", "2025"]
-    if (parts.length === 3) {
-      const day = parseInt(parts[0], 10);
-      const monthName = parts[1].replace(/^ב/, ''); // "במרץ" -> "מרץ"
-      const month = months[monthName] !== undefined ? months[monthName] : 0;
-      const year = parseInt(parts[2], 10);
-      
-      const date = new Date(year, month, day);
-      // Ensure we format as local YYYY-MM-DD
-      const offset = date.getTimezoneOffset();
-      const localDate = new Date(date.getTime() - (offset * 60 * 1000));
-      return localDate.toISOString().split('T')[0];
-    }
-  } catch (error) {
-    console.error('Error parsing Hebrew date:', hebrewDateStr, error);
-  }
-  return new Date().toISOString().split('T')[0];
-};
 
 export const migrateDataToFirebase = async (onProgress) => {
   const logs = [];
@@ -73,29 +46,6 @@ export const migrateDataToFirebase = async (onProgress) => {
     }
   }
 
-  // 3. מיגרציה של פוסטים בבלוג
-  log('🔄 מעביר פוסטים בבלוג...');
-  let blogSuccessCount = 0;
-  for (const post of blogPosts) {
-    try {
-      const isoDate = parseHebrewDate(post.date);
-      await setDoc(doc(db, 'blog', post.slug), {
-        title: post.title,
-        slug: post.slug,
-        date: isoDate, // YYYY-MM-DD
-        formattedDate: post.date, // "20 במרץ 2025"
-        excerpt: post.excerpt,
-        image: post.image,
-        categories: post.categories,
-        content: post.content, // HTML content
-        createdAt: new Date().toISOString()
-      });
-      blogSuccessCount++;
-      log(`✅ פוסט "${post.title}" הועבר בהצלחה!`);
-    } catch (error) {
-      log(`❌ שגיאה בהעברת פוסט "${post.title}": ${error.message}`);
-    }
-  }
-  log(`📊 סה"כ הועברו ${blogSuccessCount} פוסטים בבלוג.`);
+  // Never seed blog content from the browser. See docs/blog-publishing.md.
   log('🎉 תהליך המיגרציה הסתיים בהצלחה!');
 };

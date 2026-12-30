@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function siteAdmin() {
+      return request.auth != null && request.auth.token.get('siteAdmin', false) == true;
+    }
+
+    match /pages/{page} {
+      function publicPage() {
+        return page in ['home', 'about', 'services', 'contact', 'testimonials'];
+      }
+      allow get: if publicPage();
+      allow create, update: if publicPage() && siteAdmin();
+    }
+    match /components/{part} {
+      allow get: if part in ['header', 'footer'];
+      allow create, update: if siteAdmin() && (
+        part == 'footer' ||
+        (part == 'header' && request.resource.data.menu_items is list
+          && request.resource.data.menu_items.size() > 0)
+      );
+    }
+
+    // No client grants for blogPublishing/**, the retired blog collection,
+    // nested documents, arbitrary collections, list queries or deletes.
+    // Publication uses the server's IAM identity, never a browser admin role.
+  }
+}
