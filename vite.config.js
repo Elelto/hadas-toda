@@ -1,50 +1,13 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
-import fs from 'fs';
-import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
-import vitePrerender from 'vite-plugin-prerender';
-
-// Helper to get all blog routes for prerendering
-function getBlogRoutes() {
-  const blogDir = resolve(__dirname, 'src/content/blog');
-  if (!fs.existsSync(blogDir)) return [];
-  
-  const files = fs.readdirSync(blogDir);
-  return files
-    .filter(file => file.endsWith('.md'))
-    .map(file => {
-      const slugMatch = file.match(/^\d{4}-\d{2}-\d{2}-(.+)\.md$/);
-      const slug = slugMatch ? slugMatch[1] : file.replace('.md', '');
-      return `/blog/${slug}`;
-    });
-}
-
-function getLandingRoutes() {
-  const problems = ['gimgum', 'kol', 'higuy', 'peh'];
-  const variants = ['a', 'b', 'c'];
-  const routes = [];
-  problems.forEach(p => {
-    variants.forEach(v => {
-      routes.push(`/landing/${p}/variant-${v}`);
-    });
-  });
-  return routes;
-}
 
 export default defineConfig({
   plugins: [
     react(),
-    nodePolyfills({
-      include: ['buffer', 'process', 'util'],
-      globals: {
-        Buffer: true,
-        global: true,
-        process: true,
-      },
-    }),
     ViteImageOptimizer({
+      test: /\.(jpe?g|png|webp)$/i,
       png: {
         quality: 80,
       },
@@ -57,22 +20,6 @@ export default defineConfig({
       webp: {
         quality: 80,
       },
-    }),
-    // Prerendering — מייצר HTML סטטי לכל נתיב כדי שגוגלבוט יראה תוכן מלא
-    vitePrerender({
-      staticDir: resolve(__dirname, 'dist'),
-      routes: [
-        '/',
-        '/online-therapy',
-        '/bnei-brak',
-        '/services',
-        '/about',
-        '/contact',
-        '/blog',
-        '/testimonials',
-        ...getBlogRoutes(),
-        ...getLandingRoutes()
-      ],
     }),
   ],
   base: "/",
@@ -88,7 +35,6 @@ export default defineConfig({
       overlay: false
     }
   },
-  // תיקון Buffer polyfill עבור gray-matter
   define: {
     global: 'globalThis',
   },

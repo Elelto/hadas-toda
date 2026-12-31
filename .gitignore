@@ -147,3 +147,6 @@ out
 
 # Ignore generated optimized images to prevent repo bloat
 public/images/recommendation/optimized/
+
+# Content read at build time
+.content-build/

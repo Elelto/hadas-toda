@@ -26,7 +26,7 @@ export default async (request, context) => {
   }
   
   // Rewrite internally to the assigned variant page
-  const variantPath = `/landing/kol/variant-${variant.toLowerCase()}.html`;
+  const variantPath = `/landing/kol/variant-${variant.toLowerCase()}/`;
   url.pathname = variantPath;
   
   return context.rewrite(url.toString());

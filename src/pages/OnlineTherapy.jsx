@@ -1,12 +1,13 @@
+import { phoneError } from '../utils/phone';
 import React, { useEffect, useState, useRef } from 'react';
 import SEOHead from '../components/SEOHead';
-import StructuredData from '../components/StructuredData';
+import { Link } from 'react-router-dom';
 import AOS from 'aos';
 import '../styles/online-therapy.css';
 import '../styles/contact.css';
 import { init, send } from '@emailjs/browser';
 import { FaPhone, FaWhatsapp, FaEnvelope, FaLaptop, FaClock, FaHome, FaUserMd, FaCheckCircle, FaVideo, FaArrowLeft, FaExclamationCircle, FaMicrophoneAlt, FaCommentDots, FaStream, FaAppleAlt, FaAssistiveListeningSystems, FaChild, FaMapMarkerAlt, FaFacebookF, FaInstagram } from 'react-icons/fa';
-import { buildWhatsAppUrl, resolveWhatsAppPhone, WHATSAPP_MESSAGES, WHATSAPP_PHONE } from '../utils/whatsapp';
+import { buildWhatsAppUrl, normalizeWhatsAppPhone, resolveWhatsAppPhone, WHATSAPP_MESSAGES, WHATSAPP_PHONE } from '../utils/whatsapp';
 
 // Specialization Configuration (Icon + Color)
 const specializationConfig = {
@@ -82,12 +83,8 @@ const OnlineTherapy = () => {
         if (!formData.user_name.trim()) errors.user_name = 'נא להזין שם';
         if (!formData.user_email.trim()) errors.user_email = 'נא להזין כתובת אימייל';
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.user_email)) errors.user_email = 'כתובת האימייל אינה תקינה';
-        const phone = formData.user_phone.replace(/[\s-]/g, '');
-        if (!phone) {
-            errors.user_phone = 'נא להזין מספר טלפון';
-        } else if (!/^(0[2-489]\d{7}|05\d{8}|07[2-9]\d{7})$/.test(phone)) {
-            errors.user_phone = 'מספר הטלפון אינו תקין';
-        }
+        const invalidPhone = phoneError(formData.user_phone);
+        if (invalidPhone) errors.user_phone = invalidPhone;
         if (!formData.message.trim()) errors.message = 'נא להזין הודעה';
         setFormErrors(errors);
         return Object.keys(errors).length === 0;
@@ -156,13 +153,6 @@ const OnlineTherapy = () => {
             });
     };
 
-    const seoData = {
-        title: "קלינאית תקשורת אונליין | הדס תודה M.A - טיפול מרחוק מקצועי",
-        description: "הדס תודה - קלינאית תקשורת אונליין M.A. טיפול מקצועי בגמגום, צרידות, בעיות קול והיגוי דרך זום - מהנוחות של הבית שלך. קלינאית תקשורת אונליין לילדים ומבוגרים בכל רחבי ישראל. התקשרו: 050-679-6209",
-        keywords: "קלינאית תקשורת אונליין, הדס תודה אונליין, טיפול גמגום אונליין, קלינאית תקשורת זום, טיפול קול מרחוק, טיפול בצרידות אונליין, טיפול שפה מרחוק, קלינאית תקשורת ישראל, קלינאית תקשורת מרחוק, טלרפואה קלינאות תקשורת",
-        canonicalUrl: "/online-therapy"
-    };
-
     const benefits = [
         {
             icon: <FaHome />,
@@ -181,8 +171,8 @@ const OnlineTherapy = () => {
         },
         {
             icon: <FaUserMd />,
-            title: "אותה מקצועיות",
-            description: "אותו טיפול איכותי ומקצועי כמו במפגש פנים אל פנים"
+            title: "התאמה אישית",
+            description: "נבחר יחד מטרות לתרגול לפי הקשיים שעולים ביום־יום"
         }
     ];
 
@@ -212,35 +202,29 @@ const OnlineTherapy = () => {
     const howItWorks = [
         {
             step: "1",
-            title: "יצירת קשר",
-            description: "צרו קשר דרך הטופס או בטלפון לשיחת היכרות קצרה"
+            title: "פונים אליי",
+            description: "אפשר לכתוב לי בטופס או בוואטסאפ, או להתקשר. ספרו בקצרה למי מיועדת הפנייה ומה תרצו לברר."
         },
         {
             step: "2",
-            title: "מפגש היכרות",
-            description: "מפגש וידאו ראשוני להבנת הצרכים והציפיות"
+            title: "בודקים יחד אם אונליין מתאים",
+            description: "אם השארתם הודעה, אחזור אליכם לשיחת היכרות. נדבר על הקושי ועל מה שתרצו להשיג, ואסביר איך נראה מפגש בזום."
         },
         {
             step: "3",
-            title: "אבחון והערכה",
-            description: "הערכה מקצועית מקיפה דרך הזום"
-        },
-        {
-            step: "4",
-            title: "תוכנית טיפול",
-            description: "בניית תוכנית טיפול אישית ומותאמת"
-        },
-        {
-            step: "5",
-            title: "מפגשים קבועים",
-            description: "טיפול שבועי בזום עם מעקב והתקדמות"
+            title: "מחליטים איך להמשיך",
+            description: "אם טיפול אונליין מתאים ותרצו להתחיל, נתאם מפגש ראשון. אם כדאי לשקול דרך אחרת, נדבר על האפשרויות."
         }
     ];
 
     const faqs = [
         {
+            question: "אנחנו גרים בחו״ל. אפשר לפנות אלייך?",
+            answer: "כן, אפשר לפנות אליי בעברית גם מחוץ לישראל. בשיחת ההיכרות נברר היכן אתם נמצאים, אילו שעות נוחות לכם ואם אפשר לקיים את הטיפול ממקום השהייה שלכם."
+        },
+        {
             question: "האם טיפול אונליין יעיל כמו טיפול פרונטלי?",
-            answer: "כן! מחקרים רבים מראים שטיפולי קלינאות תקשורת אונליין יעילים באותה מידה כמו טיפולים פרונטליים. היתרון הוא שניתן לתרגל בסביבה הטבעית של המטופל."
+            answer: "הבחירה בין זום למפגש בקליניקה תלויה במטרות הטיפול וביכולת להשתתף ולתרגל מול המסך. בשיחת ההיכרות נבדוק יחד מה מתאים לכם או לילדכם."
         },
         {
             question: "מה צריך כדי להתחיל?",
@@ -252,7 +236,7 @@ const OnlineTherapy = () => {
         },
         {
             question: "כמה זמן נמשך כל מפגש?",
-            answer: "מפגש טיפולי נמשך כ-45 דקות, בדומה למפגש בקליניקה. המפגש כולל עבודה ישירה ולעיתים גם הדרכת הורים."
+            answer: "מפגש טיפולי נמשך כ־40 דקות, בדומה למפגש בקליניקה. המפגש כולל עבודה ישירה ולעיתים גם הדרכת הורים."
         },
         {
             question: "האם יש החזרים מקופות החולים?",
@@ -289,8 +273,15 @@ const OnlineTherapy = () => {
 
     return (
         <>
-            <SEOHead {...seoData} />
-            <StructuredData type="onlineTherapy" pageData={{ faqs }} />
+            <SEOHead
+                canonicalUrl="/online-therapy"
+                faqs={faqs}
+                services={services.map(({ title, description }) => ({
+                    name: title,
+                    description,
+                    availableChannel: { '@type': 'ServiceChannel', name: 'זום', serviceUrl: 'https://hadas-toda.co.il/online-therapy/', availableLanguage: 'he' }
+                }))}
+            />
 
             <div className="online-therapy-page page-reveal">
                 {/* Hero Section with Aurora Theme */}
@@ -305,18 +296,20 @@ const OnlineTherapy = () => {
                                 <FaVideo /> קליניקה דיגיטלית
                             </span>
                             <h1>קלינאית תקשורת <span className="text-gradient">אונליין</span></h1>
-                            <p className="bb-subtitle">טיפול מקצועי ואישי - מהסלון שלכם</p>
+                            <p className="bb-subtitle">טיפול מקצועי ואישי – מהסלון שלכם</p>
                             <p className="bb-description">
                                 הדס תודה M.A | קלינאית תקשורת מוסמכת
                                 <br />
-                                מרחב טיפולי נגיש, גמיש ומקצועי לילדים ומבוגרים בזום.
+                                טיפול אונליין בעברית לילדים ולמבוגרים באמצעות זום, בתחומי השפה, הדיבור, הקול והגמגום.
+                                <br />
+                                אפשר לפנות אליי מהארץ ומחו״ל להתייעצות ולבדוק יחד אם הטיפול מתאים לכם או לילדכם.
                             </p>
                             <div className="bb-actions">
                                 <a href={buildWhatsAppUrl(resolveWhatsAppPhone(contactInfo), WHATSAPP_MESSAGES.onlineTherapy)} className="bb-btn bb-btn-primary" target="_blank" rel="noopener noreferrer">
-                                    <FaWhatsapp /> לתיאום מפגש
+                                    <FaWhatsapp /> להתייעצות בוואטסאפ
                                 </a>
                                 <a href="#contact" className="bb-btn bb-btn-outline">
-                                    צור קשר
+                                    לטופס הפנייה
                                 </a>
                             </div>
                         </div>
@@ -375,7 +368,7 @@ const OnlineTherapy = () => {
                         <div className="section-header-center">
                             <h2>תחומי טיפול אונליין</h2>
                             <div className="header-underline"></div>
-                            <p>כל שירותי הקליניקה - עכשיו גם מרחוק</p>
+                            <p>בשיחת היכרות נבדוק אם אפשר לעבוד על הקושי שלכם מרחוק</p>
                         </div>
 
                         <div className="bb-services-grid-specializations sticky-stack-container">
@@ -412,9 +405,8 @@ const OnlineTherapy = () => {
                 <section className="bb-timeline section-padding">
                     <div className="container">
                         <div className="section-header-center">
-                            <h2>איך זה עובד?</h2>
+                            <h2>מה קורה אחרי שפונים אליי?</h2>
                             <div className="header-underline"></div>
-                            <p>תהליך פשוט ב-5 שלבים</p>
                         </div>
 
                         <div className="process-timeline">
@@ -472,6 +464,9 @@ const OnlineTherapy = () => {
                                 </div>
                             ))}
                         </div>
+                        <p style={{ textAlign: 'center', marginTop: '2rem' }}>
+                            מעדיפים להיפגש פנים אל פנים? יש גם <Link to="/bnei-brak">קליניקה בבני ברק</Link>. אפשר לקרוא עוד על <Link to="/services">תחומי הטיפול</Link>.
+                        </p>
                     </div>
                 </section>
 
@@ -479,9 +474,9 @@ const OnlineTherapy = () => {
                 <section id="contact" className="online-contact section-padding">
                     <div className="container">
                         <div className="section-header-center">
-                            <h2>בואו נתחיל</h2>
+                            <h2>פנייה להתייעצות עם הדס</h2>
                             <div className="header-underline"></div>
-                            <p>השאירו פרטים ואחזור אליכם בהקדם</p>
+                            <p>כתבו למי מיועדת הפנייה ומה תרצו לברר. פונים מחו״ל? ציינו באיזו מדינה תשהו בזמן המפגש כדי שאוכל לבדוק מראש אם השירות זמין שם.</p>
                         </div>
 
                         <div className="contact-wrapper" onMouseMove={handleMouseMove}>
@@ -522,7 +517,9 @@ const OnlineTherapy = () => {
                                                     value={formData.user_phone}
                                                     onChange={handleChange}
                                                     className={formErrors.user_phone ? 'error' : ''}
-                                                    placeholder="מספר טלפון"
+                                                    dir="ltr"
+                                                    autoComplete="tel"
+                                                    placeholder="050-1234567 / +1 202 555 0123"
                                                 />
                                                 {formErrors.user_phone && (
                                                     <div className="error-message">
@@ -580,7 +577,7 @@ const OnlineTherapy = () => {
                                 </div>
 
                                 {/* 2. Phone Card */}
-                                <a href={`tel:${contactInfo.phone}`} className="bento-card phone-card" data-aos="fade-up" data-aos-delay="100">
+                                <a href={`tel:+${normalizeWhatsAppPhone(contactInfo.phone)}`} className="bento-card phone-card" data-aos="fade-up" data-aos-delay="100">
                                     <div className="card-bg-effect"></div>
                                     <div className="pop-out-icon phone-3d">
                                         <FaPhone />

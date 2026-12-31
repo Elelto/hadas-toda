@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../../services/firebase';
+import { auth } from '../../services/firebaseAdmin';
 import { FaExclamationTriangle } from 'react-icons/fa';
 import '../../styles/admin.css';
 
@@ -17,7 +17,6 @@ const Auth = ({ onLoginSuccess }) => {
 
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      console.log('Logged in successfully:', userCredential.user);
       if (onLoginSuccess) {
         onLoginSuccess(userCredential.user);
       }

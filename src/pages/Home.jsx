@@ -9,9 +9,8 @@ import '../styles/glass.css';
 import AuroraBackground from '../components/AuroraBackground';
 
 import SEOHead from '../components/SEOHead';
-import StructuredData from '../components/StructuredData';
-import blogPosts from '../data/blogPosts';
-import { loadFirebaseCollection } from '../utils/firebaseLoader';
+import { useBlogPosts } from '../hooks/useBlogPosts';
+import { categoryLabel } from '../data/blogCategories';
 import { getExperienceYearsLabel, getPatientsCountLabel } from '../utils/experience';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination, Navigation } from 'swiper/modules';
@@ -164,7 +163,7 @@ export default function Home() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [lightboxIndex, testimonialsContent]);
 
-  const [posts, setPosts] = useState(blogPosts);
+  const { posts } = useBlogPosts();
 
   // Load YAML content
   useEffect(() => {
@@ -190,20 +189,7 @@ export default function Home() {
         console.error('Error loading testimonials content:', error);
       }
 
-      try {
-        const firebasePosts = await loadFirebaseCollection('blog', 'date', 'desc');
-        if (firebasePosts && firebasePosts.length > 0) {
-          const formatted = firebasePosts.map(p => ({
-            ...p,
-            date: p.formattedDate || p.date
-          }));
-          setPosts(formatted);
-        }
-      } catch (error) {
-        console.error('Error loading posts from Firebase in Home page:', error);
-      } finally {
-        setLoading(false);
-      }
+      setLoading(false);
     };
 
     loadContent();
@@ -221,33 +207,10 @@ export default function Home() {
     return <HomeSkeleton />;
   }
 
-  // SEO structured data
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "MedicalBusiness",
-    "name": "הדס תודה - קלינאית תקשורת",
-    "description": "קלינאית תקשורת מוסמכת המתמחה בטיפול בגמגום, שפה, דיבור וקול לילדים ומבוגרים",
-    "url": "https://hadas-toda.co.il",
-    "telephone": "+972-50-679-6209",
-    "address": {
-      "@type": "PostalAddress",
-      "addressCountry": "IL",
-      "addressLocality": "ישראל"
-    },
-    "medicalSpecialty": "Speech-Language Pathology"
-  };
-
   return (
     <>
-      <StructuredData type="home" />
       <div className="home-page-v2 page-reveal">
-        <SEOHead
-          title="דף הבית"
-          description="הדס תודה - קלינאית תקשורת מוסמכת המתמחה בטיפול בגמגום, צרידות, בעיות קול ועיכוב שפתי לילדים ומבוגרים. טיפול מקצועי ואישי."
-          keywords="קלינאית תקשורת, גמגום, צרידות, בעיות קול, עיכוב שפתי, טיפול בדיבור, הדס תודה, ישראל"
-          canonicalUrl="/"
-          structuredData={structuredData}
-        />
+        <SEOHead canonicalUrl="/" />
 
         {/* Hero Section */}
         <section className="bb-hero home-hero-wrapper">
@@ -626,8 +589,7 @@ export default function Home() {
                       <div className={`blog-image-placeholder cat-${post.categories[0] || 'default'}`}></div>
                     )}
                     <span className="blog-card-category">
-                      {post.categories[0] === 'voice' ? 'קול' :
-                        post.categories[0] === 'children' ? 'ילדים' : 'כללי'}
+                      {categoryLabel(post.categories[0]) || 'כללי'}
                     </span>
                   </div>
                   <div className="blog-card-content">

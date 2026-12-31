@@ -39,7 +39,7 @@ hadas-toda/
 │       └── pages/       # תוכן עמודים
 ├── scripts/             # סקריפטים של build
 │   ├── sync-content.js
-│   ├── update-blog-data.js
+│   ├── prepare-content.mjs
 │   └── generate-sitemap.js
 └── dist/                # Build output
 ```
@@ -72,7 +72,7 @@ hadas-toda/
 | `npm run preview` | תצוגה מקדימה של build |
 | `npm run deploy` | העלאה ל-GitHub Pages |
 | `npm run cms` | הפעלת CMS proxy |
-| `npm run update-blog` | עדכון מטא-דטה של בלוג |
+| `node scripts/prepare-content.mjs` | הכנת התוכן לבנייה (Firestore ב-Netlify, הריפו בפיתוח) |
 
 ## 📝 עמודים ראשיים
 

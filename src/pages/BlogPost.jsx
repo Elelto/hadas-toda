@@ -1,91 +1,51 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { useParams, Link } from 'react-router-dom';
 import '../styles/blog.css';
-import blogPosts from '../data/blogPosts';
 import SEOHead from '../components/SEOHead';
-import StructuredData from '../components/StructuredData';
-import { loadFirebaseCollection } from '../utils/firebaseLoader';
+import InnerPageSkeleton from '../components/InnerPageSkeleton';
 import OptimizedImage from '../components/OptimizedImage';
+import NotFound from './NotFound';
+import { categoryLabel } from '../data/blogCategories';
+import { useBlogPosts } from '../hooks/useBlogPosts';
+import { articleHtml } from '../utils/articleHtml';
 
 export default function BlogPost() {
   const { slug } = useParams();
-  const navigate = useNavigate();
-  const [posts, setPosts] = useState(blogPosts);
-
-  // Load from Firebase on mount
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const firebasePosts = await loadFirebaseCollection('blog', 'date', 'desc');
-        if (firebasePosts && firebasePosts.length > 0) {
-          const formatted = firebasePosts.map(p => ({
-            ...p,
-            date: p.formattedDate || p.date
-          }));
-          setPosts(formatted);
-        }
-      } catch (err) {
-        console.error('Error loading posts from Firebase, using static fallback:', err);
-      }
-    };
-    fetchPosts();
-  }, []);
-  
-  // מציאת המאמר המבוקש לפי ה-slug
+  const { posts, checked } = useBlogPosts();
   const post = posts.find(post => post.slug === slug);
-  
-  // אם המאמר לא נמצא, מעבר לעמוד הבלוג הראשי
-  useEffect(() => {
-    if (posts.length > 0 && !post) {
-      navigate('/blog');
-    }
-  }, [post, navigate, posts]);
-  
-  // אם המאמר לא נמצא, לא מציגים כלום בזמן שמתבצע ניתוב מחדש
-  if (!post) return null;
-  
+
+  // An article published after this build is found once the live list arrives.
+  if (!post && !checked) return <InnerPageSkeleton />;
+  if (!post) return <NotFound title="המאמר לא נמצא" to="/blog" label="חזרה לבלוג" />;
+
   // מציאת המאמרים הקודם והבא
   const currentIndex = posts.findIndex(p => p.slug === slug);
   const prevPost = currentIndex > 0 ? posts[currentIndex - 1] : null;
   const nextPost = currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
 
+  // המאמרים הקרובים ביותר בנושא, גם כשלמאמר עוד לא נבחרה קטגוריה
+  const shared = other => other.categories.filter(category => post.categories.includes(category)).length;
+  const relatedPosts = posts.filter(other => other.slug !== slug).sort((a, b) => shared(b) - shared(a)).slice(0, 3);
+
   return (
     <>
       <SEOHead
         title={post.title}
-        description={post.excerpt || post.description}
-        keywords={post.categories?.join(', ') || 'קלינאות תקשורת, בלוג'}
+        description={post.excerpt || post.title}
         canonicalUrl={`/blog/${slug}`}
         ogImage={post.image}
-        ogType="article"
-      />
-      <StructuredData 
-        type="blogPost" 
-        pageData={{
-          type: 'blogPost',
-          slug: slug,
-          title: post.title,
-          description: post.excerpt || post.description,
-          image: post.image,
-          datePublished: post.date,
-          dateModified: post.lastModified || post.date,
-          keywords: post.categories?.join(', ') || 'קלינאות תקשורת'
-        }}
+        article={{ title: post.title, date: post.date, sections: post.categories.map(categoryLabel) }}
       />
       <div className="blog-post-page page-reveal">
         <div className="container">
           {/* כותרת המאמר */}
           <header className="blog-post-header">
             <div className="blog-post-meta">
-              <span className="blog-post-date">{post.date}</span>
+              <time className="blog-post-date" dateTime={post.date}>{post.formattedDate || post.date}</time>
               <div className="blog-post-categories">
                 {post.categories.map(category => (
                   <span key={category} className={`blog-category ${category}`}>
-                    {category === 'voice' && 'קול'}
-                    {category === 'speech' && 'דיבור'}
-                    {category === 'language' && 'שפה'}
-                    {category === 'children' && 'ילדים'}
-                    {category === 'adults' && 'מבוגרים'}
+                    {categoryLabel(category)}
                   </span>
                 ))}
               </div>
@@ -96,34 +56,35 @@ export default function BlogPost() {
           
           {/* תמונת כותרת */}
           <div className="blog-post-featured-image">
-            <OptimizedImage src={post.image} alt={post.title} />
+            <OptimizedImage src={post.image} alt={post.title} loading="eager" />
           </div>
           
           {/* תוכן המאמר */}
           <div className="blog-post-content">
-            {/* תוכן המאמר מוזן כ-HTML */}
-            <div dangerouslySetInnerHTML={{ __html: post.content }} />
+            <div dangerouslySetInnerHTML={{ __html: articleHtml(post.content) }} />
           </div>
           
-          {/* מידע על הכותב */}
+          {/* מידע על הכותבת */}
           <div className="blog-post-author">
             <div className="author-image">
-              <OptimizedImage 
-                src="/images/hadas-profile.jpg" 
-                alt="הדס תודה" 
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = "/images/logo.png";
-                  e.target.style.objectFit = "contain";
-                }}
-              />
+              <img src="/images/logo.png" alt="" style={{ objectFit: 'contain' }} />
             </div>
             <div className="author-info">
-              <h3>הדס תודה</h3>
-              <p>קלינאית תקשורת מומחית לשפה, דיבור וקול</p>
+              <h3><Link to="/about">הדס תודה</Link></h3>
+              <p>קלינאית תקשורת (M.A), בוגרת החוג להפרעות בתקשורת באוניברסיטת תל אביב</p>
             </div>
           </div>
-          
+
+          <aside className="blog-post-cta">
+            <h2>רוצים להתייעץ על התאמת טיפול?</h2>
+            <p>
+              המידע במאמר כללי ואינו מחליף הערכה אישית. אפשר לפנות אליי מהארץ ומחו״ל, ובשיחת היכרות
+              נבדוק יחד אם מתאים לכם <Link to="/online-therapy">מפגש בזום</Link> או <Link to="/bnei-brak">בקליניקה בבני ברק</Link>.
+              אפשר גם לקרוא על <Link to="/services">תחומי הטיפול</Link>.
+            </p>
+            <Link to="/contact" className="bb-btn bb-btn-primary">לפנייה ולהתייעצות</Link>
+          </aside>
+
           {/* ניווט בין מאמרים */}
           <div className="blog-post-navigation">
             {prevPost && (
@@ -149,9 +110,7 @@ export default function BlogPost() {
           <div className="related-posts">
             <h3 className="related-posts-title">מאמרים נוספים שעשויים לעניין אותך</h3>
             <div className="related-posts-grid">
-              {posts
-                .filter(p => p.slug !== slug && p.categories.some(cat => post.categories.includes(cat)))
-                .slice(0, 3)
+              {relatedPosts
                 .map(relatedPost => (
                   <div className="related-post-card" key={relatedPost.id}>
                     <Link to={`/blog/${relatedPost.slug}`}>

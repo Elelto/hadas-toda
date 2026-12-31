@@ -66,7 +66,7 @@ npm run watch-content
 1. צור/ערוך קובץ ב-`public/content/blog/`
 2. הרץ:
 ```bash
-npm run update-blog
+node scripts/prepare-content.mjs
 ```
 3. רענן את הדפדפן
 

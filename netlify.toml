@@ -52,11 +52,8 @@
   to = "/landing/:splat"
   status = 200
 
-# הגדרת ברירת מחדל לכל הנתיבים האחרים
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# כתובת שאין לה קובץ מקבלת את dist/404.html עם סטטוס 404.
+# אין להוסיף כאן הפניה כללית ל-index.html: היא מציגה את דף הבית במקום 404.
 
 # הגדרת Edge Functions עבור בדיקות A/B בדפי נחיתה
 [[edge_functions]]

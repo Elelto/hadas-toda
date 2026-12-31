@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -12,14 +12,15 @@ import InnerPageSkeleton from './components/InnerPageSkeleton';
 const About = lazy(() => import('./pages/About'));
 const Services = lazy(() => import('./pages/Services'));
 const Testimonials = lazy(() => import('./pages/Testimonials'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Blog = lazy(() => import('./pages/Blog'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
 const Admin = lazy(() => import('./pages/Admin'));
 const BneiBrak = lazy(() => import('./pages/BneiBrak'));
 const OnlineTherapy = lazy(() => import('./pages/OnlineTherapy'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
 const AIAssessmentPage = lazy(() => import('./pages/AIAssessment'));
-import LandingPage from './pages/LandingPage';
 import AccessibilityWidget from './components/AccessibilityWidget';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import './styles/global.css';
@@ -53,7 +54,7 @@ const AppContent = () => {
             <Route path="/admin/*" element={<Admin />} />
             <Route path="/landing/:problemSlug" element={<LandingPage />} />
             <Route path="/landing/:problemSlug/:variant" element={<LandingPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </main>

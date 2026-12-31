@@ -1,7 +1,7 @@
+import { phoneError } from '../utils/phone';
 import React, { useEffect, useState, useRef } from 'react';
 import { useHistoryUIState } from '../hooks/useHistoryUIState';
 import SEOHead from '../components/SEOHead';
-import StructuredData from '../components/StructuredData';
 import AOS from 'aos';
 import '../styles/bnei-brak.css';
 import { init, send } from '@emailjs/browser';
@@ -139,12 +139,8 @@ const BneiBrak = () => {
     if (!formData.user_name.trim()) errors.user_name = 'נא להזין שם';
     if (!formData.user_email.trim()) errors.user_email = 'נא להזין כתובת אימייל';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.user_email)) errors.user_email = 'כתובת האימייל אינה תקינה';
-    const phone = formData.user_phone.replace(/[\s-]/g, '');
-    if (!phone) {
-      errors.user_phone = 'נא להזין מספר טלפון';
-    } else if (!/^(0[2-489]\d{7}|05\d{8}|07[2-9]\d{7})$/.test(phone)) {
-      errors.user_phone = 'מספר הטלפון אינו תקין';
-    }
+    const invalidPhone = phoneError(formData.user_phone);
+    if (invalidPhone) errors.user_phone = invalidPhone;
     if (!formData.message.trim()) errors.message = 'נא להזין הודעה';
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
@@ -227,13 +223,6 @@ const BneiBrak = () => {
     }
   };
 
-  const seoData = {
-    title: "קלינאית תקשורת בבני ברק | הדס תודה M.A - אבחון וטיפול מקצועי",
-    description: "קלינאית תקשורת מוסמכת בבני ברק (M.A). מומחית בטיפול בגמגום, צרידות, בעיות קול ועיכוב שפתי לילדים ומבוגרים. קליניקה נגישה ונעימה בשיכון ג'. התקשרו: 050-679-6209",
-    keywords: "קלינאית תקשורת בני ברק, טיפול בגמגום בבני ברק, קלינאית תקשורת לילדים בבני ברק, טיפול בצרידות, הדס תודה, מכון התפתחות הילד בני ברק, קלינאית תקשורת פרטית",
-    canonicalUrl: "/bnei-brak"
-  };
-
   const services = [
     {
       title: "טיפול בגמגום (Stuttering)",
@@ -279,7 +268,7 @@ const BneiBrak = () => {
     },
     {
       question: "כמה זמן נמשך כל מפגש?",
-      answer: "משך מפגש טיפולי הוא כ-45 דקות. המפגש כולל עבודה ישירה עם המטופל ולעיתים קרובות (במיוחד אצל ילדים) גם זמן להדרכת הורים."
+      answer: "משך מפגש טיפולי הוא כ־40 דקות. המפגש כולל עבודה ישירה עם המטופל ולעיתים קרובות (במיוחד אצל ילדים) גם זמן להדרכת הורים."
     }
   ];
 
@@ -300,8 +289,7 @@ const BneiBrak = () => {
 
   return (
     <>
-      <SEOHead {...seoData} />
-      <StructuredData type="bneiBrak" />
+      <SEOHead canonicalUrl="/bnei-brak" faqs={faqs} />
 
       <div className="bnei-brak-page-v2 page-reveal" onMouseMove={handleMouseMove}>
         {/* Modern Hero Section */}

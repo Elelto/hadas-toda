@@ -1,6 +1,14 @@
-import { db } from '../services/firebase';
-import { doc, getDoc, collection, getDocs, query, orderBy, setDoc } from 'firebase/firestore';
 import { loadLocalYamlContent } from './localYamlLoader';
+
+// The page is already on screen when this runs, so visitors get the small read-only
+// Firestore client, and only after the page itself has loaded.
+async function firestore() {
+  const [{ app }, lite] = await Promise.all([import('../services/firebase'), import('firebase/firestore/lite')]);
+  return { ...lite, db: lite.getFirestore(app) };
+}
+
+// Set by scripts/prerender.mjs: static pages use the content prepared for this build.
+const builtContentOnly = () => window.__PRERENDER_INJECTED?.builtContent === true;
 
 /**
  * Loads a single document from Firestore. Falls back to YAML if not found.
@@ -8,29 +16,15 @@ import { loadLocalYamlContent } from './localYamlLoader';
  * @param {string} docId - e.g. 'home', 'about', 'header'
  */
 export const loadFirebaseContent = async (collectionName, docId) => {
+  if (builtContentOnly()) return loadLocalYamlContent(`/content/${collectionName}/${docId}.yml`);
   try {
     console.log(`🔍 Loading Firebase content from: ${collectionName}/${docId}`);
+    const { db, doc, getDoc } = await firestore();
     const docRef = doc(db, collectionName, docId);
     const docSnap = await getDoc(docRef);
     
     if (docSnap.exists()) {
-      let data = docSnap.data();
-      
-      // Auto-sync fix for header bug: overwriting "בני ברק" with "טיפול אונליין" from YAML
-      if (collectionName === 'components' && docId === 'header') {
-        const dataString = JSON.stringify(data);
-        if (dataString.includes('בני ברק') || !dataString.includes('טיפול אונליין') || dataString.includes('"אודות"') || dataString.includes('"שירותים"') || dataString.includes('"המלצות"') || dataString.includes('"בית"') || dataString.includes('"יצירת קשר"')) {
-          console.log('🔄 Old header data detected in Firebase! Synchronizing with local YAML...');
-          const yamlPath = `/content/${collectionName}/${docId}.yml`;
-          const yamlData = await loadLocalYamlContent(yamlPath);
-          if (yamlData) {
-            await setDoc(docRef, yamlData);
-            console.log('✅ Firebase header document successfully updated with YAML data.');
-            data = yamlData; // use the newly synced data
-          }
-        }
-      }
-
+      const data = docSnap.data();
       console.log(`✅ Loaded Firebase content:`, data);
       return data;
     } else {
@@ -52,8 +46,10 @@ export const loadFirebaseContent = async (collectionName, docId) => {
  * @param {string} orderDirection - 'asc' or 'desc'
  */
 export const loadFirebaseCollection = async (collectionName, orderByField = null, orderDirection = 'desc') => {
+  if (builtContentOnly()) return [];
   try {
     console.log(`🔍 Loading Firebase collection: ${collectionName}`);
+    const { db, collection, getDocs, query, orderBy } = await firestore();
     const colRef = collection(db, collectionName);
     let q = colRef;
     

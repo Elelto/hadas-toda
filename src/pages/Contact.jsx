@@ -1,3 +1,4 @@
+import { phoneError } from '../utils/phone';
 import React, { useState, useEffect, useRef } from 'react';
 import { loadYamlContent } from '../utils/yamlLoader';
 import AOS from 'aos';
@@ -38,7 +39,7 @@ const getDefaultContactContent = () => ({
     items: [
       {
         question: "מה משך הטיפול?",
-        answer: "מפגש טיפולי נמשך כחצי שעה. במקרים מסוימים יתכן שיידרשו מפגשים ארוכים יותר, אך זה יתואם מראש."
+        answer: "מפגש טיפולי נמשך כ־40 דקות. במקרים מסוימים יתכן שיידרשו מפגשים ארוכים יותר, אך זה יתואם מראש."
       },
       {
         question: "האם נדרשת הכנה לפני הטיפול?",
@@ -137,12 +138,8 @@ export default function Contact() {
       errors.user_email = 'כתובת האימייל אינה תקינה';
     }
 
-    const phone = formData.user_phone.replace(/[\s-]/g, '');
-    if (!phone) {
-      errors.user_phone = 'נא להזין מספר טלפון';
-    } else if (!/^(0[2-489]\d{7}|05\d{8}|07[2-9]\d{7})$/.test(phone)) {
-      errors.user_phone = 'מספר הטלפון אינו תקין';
-    }
+    const invalidPhone = phoneError(formData.user_phone);
+    if (invalidPhone) errors.user_phone = invalidPhone;
 
     if (!formData.message.trim()) {
       errors.message = 'נא להזין הודעה';
@@ -281,36 +278,6 @@ export default function Contact() {
     return <div className="error">שגיאה בטעינת התוכן</div>;
   }
 
-  // SEO structured data for contact page
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "mainEntity": {
-      "@type": "MedicalBusiness",
-      "name": "הדס תודה - קלינאית תקשורת",
-      "description": "יצירת קשר עם הדס תודה - קלינאית תקשורת מוסמכת לקביעת פגישות וייעוץ מקצועי",
-      "url": "https://hadas-toda.co.il/contact",
-      "telephone": "+972-50-679-6209",
-      "email": "hadas.toda.info@gmail.com",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "שיכון ג'",
-        "addressLocality": "בני ברק",
-        "addressCountry": "IL"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": "32.0851",
-        "longitude": "34.8255"
-      },
-      "openingHours": "Mo-Th 09:00-18:00",
-      "sameAs": [
-        "https://www.facebook.com/profile.php?id=61566802899787",
-        "https://www.instagram.com/hadas_toda/"
-      ]
-    }
-  };
-
   // Mouse tracking for spotlight effect
   const handleMouseMove = (e) => {
     const cards = document.getElementsByClassName('bento-card');
@@ -326,13 +293,7 @@ export default function Contact() {
   return (
     <div className="contact-page-bento page-reveal" onMouseMove={handleMouseMove}>
       <AuroraBackground />
-      <SEOHead
-        title="יצירת קשר"
-        description="יצירת קשר עם הדס תודה - קלינאית תקשורת מוסמכת. קביעת פגישות, ייעוץ מקצועי וטיפול בגמגום, צרידות ובעיות קול. טלפון: 050-679-6209"
-        keywords="יצירת קשר, הדס תודה, קביעת פגישה, קלינאית תקשורת, ייעוץ, טלפון, בני ברק"
-        canonicalUrl="/contact"
-        structuredData={structuredData}
-      />
+      <SEOHead canonicalUrl="/contact" faqs={contactContent.faq_items || contactContent.faq?.items} />
 
       <div className="bento-content-wrapper">
         <div className="container">

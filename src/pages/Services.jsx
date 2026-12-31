@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { loadYamlContent } from '../utils/yamlLoader';
 import AOS from 'aos';
 import SEOHead from '../components/SEOHead';
-import StructuredData from '../components/StructuredData';
+import { Link } from 'react-router-dom';
+import { useBlogPosts } from '../hooks/useBlogPosts';
 import InnerPageSkeleton from '../components/InnerPageSkeleton';
 import '../styles/services.css';
 import {
@@ -12,6 +13,13 @@ import {
   FaAppleAlt,
   FaAssistiveListeningSystems
 } from 'react-icons/fa';
+
+// מאמרים שמרחיבים על כל תחום. מאמר שנמחק פשוט לא מוצג.
+const serviceArticles = {
+  voice: ['voice-hoarseness-elderly', 'voice-disorders-children', 'daily-voice-exercises'],
+  stuttering: ['adult-stuttering-treatment', 'word-retrieval-vs-stuttering'],
+  intelligibility: ['childhood-apraxia-guide']
+};
 
 // Specialization Configuration (Icon + Color)
 const specializationConfig = {
@@ -67,6 +75,7 @@ const getDefaultServicesContent = () => ({
 });
 
 export default function Services() {
+  const { posts } = useBlogPosts();
   const [servicesContent, setServicesContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [expandedIndex, setExpandedIndex] = useState(null); // Accordion state
@@ -129,64 +138,10 @@ export default function Services() {
     return <div className="error">שגיאה בטעינת התוכן</div>;
   }
 
-  // SEO structured data for services page
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "MedicalBusiness",
-    "name": "הדס תודה - שירותי קלינאות תקשורת",
-    "description": "שירותי קלינאות תקשורת מקצועיים: טיפול בגמגום, צרידות, בעיות קול, עיכוב שפתי ושיבושי היגוי",
-    "url": "https://hadas-toda.co.il/services",
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "שירותי טיפול בתקשורת",
-      "itemListElement": [
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "MedicalTherapy",
-            "name": "טיפול בגמגום",
-            "description": "טיפול מקצועי בגמגום לילדים ומבוגרים"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "MedicalTherapy",
-            "name": "טיפול בצרידות ובעיות קול",
-            "description": "שיקום קולי וטיפול בצרידות כרונית"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "MedicalTherapy",
-            "name": "טיפול בעיכוב שפתי",
-            "description": "אבחון וטיפול בעיכוב שפתי אצל ילדים"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "MedicalTherapy",
-            "name": "טיפול בשיבושי היגוי",
-            "description": "שיפור הגייה נכונה וטיפול בשיבושי היגוי"
-          }
-        }
-      ]
-    }
-  };
-
   return (
     <>
-      <StructuredData type="services" />
       <div className="services-page page-reveal">
-        <SEOHead
-          title="שירותים"
-          description="שירותי קלינאות תקשורת מקצועיים של הדס תודה: טיפול בגמגום, צרידות, בעיות קול, עיכוב שפתי ושיבושי היגוי לילדים ומבוגרים."
-          keywords="טיפול בגמגום, צרידות, בעיות קול, עיכוב שפתי, שיבושי היגוי, קלינאית תקשורת, שירותי טיפול"
-          canonicalUrl="/services"
-          structuredData={structuredData}
-        />
+        <SEOHead canonicalUrl="/services" services={servicesContent.services?.map(({ title, desc, description }) => ({ name: title, description: desc || description }))} />
         <div className="container">
           <section className="services-section">
             <div className="services-header">
@@ -226,6 +181,9 @@ export default function Services() {
                       <div className="station-number" style={{ color: config.color, opacity: 0.1 }}>0{index + 1}</div>
                       <h3 className="station-title">{service.title}</h3>
                       <p className="station-description">{service.desc || service.description}</p>
+                      {posts.filter(post => serviceArticles[service.icon]?.includes(post.slug)).map(post => (
+                        <Link key={post.slug} to={`/blog/${post.slug}`} className="station-link">{post.title}</Link>
+                      ))}
                     </div>
                   </div>
                 );
@@ -250,6 +208,15 @@ export default function Services() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="services-cta">
+              <h2>איפה נפגשים?</h2>
+              <p>
+                אפשר לבחור <Link to="/online-therapy">טיפול אונליין בזום</Link>, גם אם אתם גרים בחו״ל,
+                או <Link to="/bnei-brak">מפגש בקליניקה בבני ברק</Link>. לא בטוחים מה מתאים? נבדוק יחד בשיחת היכרות.
+              </p>
+              <Link to="/contact" className="bb-btn bb-btn-primary">לפנייה ולהתייעצות</Link>
             </div>
           </section>
         </div>

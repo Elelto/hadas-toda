@@ -79,24 +79,9 @@ export default function Testimonials() {
     return <InnerPageSkeleton />;
   }
 
-  // SEO structured data for testimonials page
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "המלצות - הדס תודה",
-    "description": "המלצות ממטופלים על הטיפול בקלינאות התקשורת של הדס תודה - סיפורי הצלחה בטיפול בגמגום, צרידות ובעיות קול",
-    "url": "https://hadas-toda.co.il/testimonials"
-  };
-
   return (
     <div className="testimonials-page page-reveal">
-      <SEOHead
-        title="המלצות"
-        description="המלצות ממטופלים על הטיפול בקלינאות התקשורת של הדס תודה. סיפורי הצלחה בטיפול בגמגום, צרידות, בעיות קול ועיכוב שפתי."
-        keywords="המלצות, ביקורות, סיפורי הצלחה, טיפול בגמגום, צרידות, הדס תודה, קלינאית תקשורת"
-        canonicalUrl="/testimonials"
-        structuredData={structuredData}
-      />
+      <SEOHead canonicalUrl="/testimonials" />
 
       <div className="testimonials-hero">
         <div className="container">

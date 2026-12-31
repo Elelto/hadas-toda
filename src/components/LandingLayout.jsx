@@ -5,7 +5,6 @@ import {
   MessageCircle, MessageSquare, HelpCircle, Frown, User
 } from 'lucide-react';
 import SEOHead from './SEOHead';
-import StructuredData from './StructuredData';
 import SmartLeadForm from './SmartLeadForm';
 import '../styles/landing-page.css';
 import { getExperienceYearsLabel } from '../utils/experience';
@@ -42,13 +41,13 @@ const LandingLayout = ({ pageData, variant = 'A' }) => {
 
   return (
     <div className="landing-page-wrapper" dir="rtl">
-      <SEOHead 
+      {/* The three versions are one page to search engines. */}
+      <SEOHead
         title={pageData.seo.title}
         description={pageData.seo.description}
-        keywords={pageData.seo.keywords}
-        canonicalUrl={`/landing/${pageData.slug}/variant-${variant.toLowerCase()}`}
+        canonicalUrl={`/landing/${pageData.slug}`}
+        faqs={pageData.faqs}
       />
-      <StructuredData type="landingPage" pageData={pageData} />
 
       {/* Mini Header */}
       <header className="mini-header">
@@ -90,7 +89,7 @@ const LandingLayout = ({ pageData, variant = 'A' }) => {
             </div>
             <div className="floating-badge badge-bottom-right">
               <span className="num">♡</span>
-              <span class="lbl">ליווי אישי</span>
+              <span className="lbl">ליווי אישי</span>
             </div>
           </div>
         </div>
