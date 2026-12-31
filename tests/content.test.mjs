@@ -8,6 +8,7 @@ import { phoneError } from '../src/utils/phone.js';
 const text = stringValue => ({ stringValue });
 const article = slug => ({
   name: 'x/blog/' + slug,
+  updateTime: '2026-01-02T00:00:00Z',
   fields: { slug: text(slug), title: text('כותרת'), date: text('2026-01-02'), content: text('<p>תוכן</p>') }
 });
 const menu = { menu_items: { arrayValue: { values: [{ mapValue: { fields: { path: text('/') } } }] } } };
@@ -19,7 +20,7 @@ function fake(change = () => undefined) {
       url.includes(':runAggregationQuery') ? [{ result: { aggregateFields: { total: { integerValue: '2' } } } }]
         : url.includes('/blog?') ? { documents: [article(url.includes('pageToken=next') ? 'b' : 'a')],
           ...(!url.includes('pageToken=next') && { nextPageToken: 'next' }) }
-          : { fields: url.includes('/header') ? menu : { title: text('x') } });
+          : { name: url, updateTime: '2026-01-01T00:00:00Z', fields: url.includes('/header') ? menu : { title: text('x') } });
     return answer instanceof Response ? answer : Response.json(answer);
   };
 }

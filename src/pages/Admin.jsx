@@ -4,6 +4,7 @@ import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { auth, db, storage } from '../services/firebaseAdmin';
 import Auth from '../components/admin/Auth';
+import PublishBar from '../components/admin/PublishBar';
 import { loadFirebaseContent, loadFirebaseCollection } from '../utils/firebaseLoader';
 import { load } from 'js-yaml';
 import defaultFooterYaml from '../content/components/footer.yml?raw';
@@ -344,6 +345,8 @@ const Admin = () => {
               </button>
             </div>
           </div>
+
+          <PublishBar user={user} />
 
           {/* Toast Message */}
           {message.text && (
