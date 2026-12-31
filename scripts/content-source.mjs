@@ -5,9 +5,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { load } from 'js-yaml';
+import { COMPONENTS, PAGES, documentsUrl, versionOf } from './content-version.mjs';
 
-export const PAGES = ['home', 'about', 'services', 'contact', 'testimonials'];
-export const COMPONENTS = ['header', 'footer'];
+export { COMPONENTS, PAGES };
 
 function decode(value) {
   if ('integerValue' in value) return Number(value.integerValue);
@@ -47,7 +47,7 @@ export function validate({ pages, components, posts }) {
 
 export async function readFirestore(project, send = fetch) {
   if (!project) throw new Error('Missing VITE_FIREBASE_PROJECT_ID');
-  const base = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents`;
+  const base = documentsUrl(project);
   const readTime = new Date(Date.now() - 2000).toISOString();
 
   async function call(url, init) {
@@ -55,8 +55,10 @@ export async function readFirestore(project, send = fetch) {
     if (!response.ok) throw new Error(`Firestore read failed: ${response.status}`);
     return response.json();
   }
+  const read = [];
   async function readGroup(group, names) {
     const docs = await Promise.all(names.map(name => call(`${base}/${group}/${name}?readTime=${readTime}`)));
+    read.push(...docs);
     return Object.fromEntries(names.map((name, i) => [name, decodeFields(docs[i].fields)]));
   }
   async function listPosts() {
@@ -88,7 +90,7 @@ export async function readFirestore(project, send = fetch) {
   ]);
   if (documents.length !== total) throw new Error(`Partial article list: ${documents.length} of ${total}`);
   const posts = documents.map(doc => cleanPost(decodeFields(doc.fields), doc.name.split('/').pop()));
-  return validate({ pages, components, posts });
+  return { ...validate({ pages, components, posts }), version: versionOf([...read, ...documents]) };
 }
 
 // Offline copy for local development and tests. Never used on Netlify.

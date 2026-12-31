@@ -153,5 +153,6 @@ const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
 for (const route of routes) {
   assert.equal(sitemap.includes(`<loc>https://hadas-toda.co.il${route}</loc>`), !route.startsWith('/landing/'), 'Sitemap: ' + route);
 }
+assert.ok(JSON.parse(await readFile(path.join(dist, 'content-version.json'), 'utf8')).version, 'Missing content version');
 for (const route of SHELL_ROUTES) assert.match(await html(route), /noindex/);
 console.log(`PASS: ${routes.length} pages, ${posts.length} articles, 404 and sitemap`);

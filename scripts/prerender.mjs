@@ -73,6 +73,9 @@ for (const [route, html] of rendered) await writePage(route, direct(html));
 for (const route of SHELL_ROUTES) await writePage(route, shell);
 await writeFile('dist/404.html', shell);
 
+// Lets the publish button see which content is already on the site.
+await writeFile('dist/content-version.json', await readFile('.content-build/version.json', 'utf8'));
+
 // Only articles carry a date: a build is not a content change on every page.
 const urls = [...PAGES.map(route => ({ route })), ...(await readPosts()).map(({ slug, date }) => ({ route: `/blog/${slug}/`, date }))];
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

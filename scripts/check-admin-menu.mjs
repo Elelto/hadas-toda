@@ -30,7 +30,7 @@ async function check(test, fixture) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setRequestInterception(true);
-    page.on('request', req => req.url().startsWith(origin + '/') || req.url().startsWith('data:') ? req.continue() : req.abort());
+    page.on('request', req => page.answer?.(req) || (req.url().startsWith(origin + '/') || req.url().startsWith('data:') ? req.continue() : req.abort()));
     await page.evaluateOnNewDocument(() => sessionStorage.setItem('siteNotice_closed', 'true'));
     await test(page, origin);
     assert.deepEqual(errors, []);
@@ -56,11 +56,11 @@ await check(async (page, origin) => {
   await page.focus(name);
   await page.keyboard.press('End');
   await page.keyboard.type('2');
-  await page.click('.btn-save');
+  await page.click('.panel-card .btn-save');
   await page.waitForFunction(() => window.writes === 1);
   await page.waitForSelector('.btn-remove-item');
   await page.click('.btn-remove-item');
-  assert.ok(await page.$eval('.btn-save', button => button.disabled));
+  assert.ok(await page.$eval('.panel-card .btn-save', button => button.disabled));
   await page.$eval('form', form => form.requestSubmit());
   await page.click('.btn-add-item');
   await page.waitForFunction(() => document.querySelectorAll('.list-editor-item').length > 1);
@@ -82,6 +82,56 @@ await check(async (page, origin) => {
   await page.waitForSelector('.panel-card [role=alert]');
   assert.equal(await page.$('.panel-card .btn-save'), null);
   assert.equal(await page.evaluate(() => window.writes), 0);
+
+  // The publish button asks once, waits for the new version, and explains a refusal.
+  let version = 'old';
+  let requests = 0;
+  let reply = { status: 200, body: { state: 'building', before: 'old' } };
+  page.answer = req => {
+    const json = (status, body) => { req.respond({ status, contentType: 'application/json', body: JSON.stringify(body) }); return true; };
+    if (req.url().includes('/content-version.json')) return json(200, { version });
+    if (!req.url().includes('/.netlify/functions/publish')) return false;
+    requests += 1;
+    assert.equal(req.method(), 'POST');
+    assert.equal(req.headers().authorization, 'Bearer token');
+    return json(reply.status, reply.body);
+  };
+  let accept = false;
+  page.on('dialog', dialog => {
+    assert.match(dialog.message(), /כמה שפחות/);
+    return accept ? dialog.accept() : dialog.dismiss();
+  });
+  const button = '.publish-bar button';
+  const says = text => page.waitForFunction(t => document.querySelector('.publish-bar')?.textContent.includes(t), {}, text);
+  await page.evaluate(() => { window.publishPollMs = 200; });
+  await says('כמה שפחות');
+  await page.click(button);
+  assert.equal(requests, 0, 'Cancelled');
+  accept = true;
+  await page.click(button);
+  await says('מתפרסם');
+  assert.ok(await page.$eval(button, element => element.disabled));
+  await page.evaluateOnNewDocument(() => { window.publishPollMs = 200; });
+  await page.reload();
+  await says('מתפרסם');
+  assert.ok(await page.$eval(button, element => element.disabled), 'Still waiting after a reload');
+  version = 'new';
+  await says('פורסם');
+  assert.equal(requests, 1);
+  for (const [status, body, text] of [
+    [200, { state: 'up to date' }, 'כבר מפורסם'], [401, { error: 'sign-in' }, 'להתחבר מחדש'],
+    [503, { error: 'not configured' }, 'עוד לא הופעל'], [500, {}, 'לא הצליח']
+  ]) {
+    reply = { status, body };
+    await page.click(button);
+    await says(text);
+    assert.ok(!await page.$eval(button, element => element.disabled));
+  }
+  await page.evaluate(() => localStorage.setItem('publishing', JSON.stringify({ before: 'new', at: Date.now() - 11 * 60000 })));
+  await page.reload();
+  await says('לא הסתיים');
+  assert.equal(await page.evaluate(() => window.writes), 0);
+  console.log('PASS: publish button');
   console.log('PASS: legacy read, loading, save, empty guard, defaults, public reload');
 }, `
 export const app = {}, db = {}, auth = {}, storage = {};
@@ -91,7 +141,7 @@ export const collection = (_, group) => group;
 export const query = group => group;
 export const orderBy = () => {};
 export const signInWithEmailAndPassword = () => {};
-export const onAuthStateChanged = (_, fn) => { fn({}); return () => {}; };
+export const onAuthStateChanged = (_, fn) => { fn({ getIdToken: async () => 'token' }); return () => {}; };
 export const signOut = () => {};
 export const ref = () => {};
 export const uploadBytes = () => {};
