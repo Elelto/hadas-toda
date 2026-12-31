@@ -385,6 +385,13 @@
     font-weight: 600;
 }
 
+/* bnei-brak.css removes the side padding on phones */
+@media (max-width: 480px) {
+  .online-therapy-page .bb-hero-content {
+    padding: 0 1.5rem;
+  }
+}
+
 /* =========================================
    Accessibility & Focus States
    ========================================= */

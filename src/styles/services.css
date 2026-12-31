@@ -63,6 +63,13 @@
   position: relative;
 }
 
+/* The header is taller than the space main leaves for it on wide screens */
+@media (min-width: 769px) {
+  .services-section {
+    padding-top: 8.5rem;
+  }
+}
+
 .services-section:before {
   content: '';
   position: absolute;

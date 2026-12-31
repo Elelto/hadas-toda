@@ -21,6 +21,13 @@
   padding-right: 1.5rem;
 }
 
+/* The header is taller than the space main leaves for it on wide screens */
+@media (min-width: 769px) {
+  .bento-content-wrapper {
+    padding-top: 8.5rem;
+  }
+}
+
 /* Header */
 .bento-header {
   margin-bottom: 4rem;
