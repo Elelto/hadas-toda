@@ -1,3 +1,4 @@
+// Experimental pages, not launched even though their addresses open. See .agent/AGENTS.md.
 export const landingPagesData = {
   gimgum: {
     slug: "gimgum",

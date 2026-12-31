@@ -38,6 +38,16 @@
   - `src/content & src/data`: Static data and CMS-driven content.
   - `scripts/`: Custom Node.js scripts for SEO, sitemap generation, content sync, and build optimization.
 
+## Topic Landing Pages Are an Experiment (`/landing/gimgum`, `/kol`, `/higuy`, `/peh`)
+- **Status (owner's decision):** The four per-problem pages and their A/B/C versions were an experiment. They are NOT launched, although their addresses open on the live site and look finished.
+- **Do not** link to them from the site, add them to the sitemap, send ads to them, or use their texts, claims or testimonials elsewhere, unless the owner asks.
+- **Before a launch:** Hadas must approve every testimonial and claim in `src/data/landingPagesData.js`.
+- This does not apply to `/online-therapy` and `/bnei-brak`, which are real pages.
+
+## Facts Confirmed by the Owner
+- **Session length:** about 40 minutes ("כ־40 דקות") everywhere. Never write "חצי שעה".
+- **Opening hours:** not published. Do not add hours to pages or structured data unless the owner supplies them.
+
 ## Project Goal, Style, and Character
 - **Goal:** A professional, lead-generating website for "Hadas Toda" (הדס תודה), a certified speech therapist (M.A.). Dual purpose: attracting local patients in Bnei Brak for in-person treatment, and a broader national audience for online therapy.
 - **Target Audience:** Parents of children with speech/language difficulties, and adults needing voice therapy, stuttering treatment, or articulation improvement.
